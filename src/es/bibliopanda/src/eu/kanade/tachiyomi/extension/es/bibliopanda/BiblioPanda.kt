@@ -19,7 +19,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-class ManhwaReel : HttpSource() {
+class BiblioPanda : HttpSource() {
 
     override val name = "ManhwaReel"
     override val lang = "es"
