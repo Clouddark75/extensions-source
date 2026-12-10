@@ -271,71 +271,76 @@ class BiblioPanda : HttpSource() {
             .takeIf { it.isNotBlank() && it != "Todos" }
     }
 
-    private class AudienceFilter : Filter.Select(
-        "Contenido",
-        arrayOf(
-            "Todo el catálogo | all",
-            "Solo general | safe",
-        ),
-    )
+    private class AudienceFilter :
+        Filter.Select(
+            "Contenido",
+            arrayOf(
+                "Todo el catálogo | all",
+                "Solo general | safe",
+            ),
+        )
 
-    private class GenreFilter : Filter.Select(
-        "Género",
-        arrayOf(
-            "Todos",
-            "Acción",
-            "Aventura",
-            "Comedia",
-            "Drama",
-            "Fantasía",
-            "Full Color",
-            "Romance",
-            "Sobrenatural",
-            "Suspenso",
-            "Terror",
-            "Webtoon",
-        ),
-    )
+    private class GenreFilter :
+        Filter.Select(
+            "Género",
+            arrayOf(
+                "Todos",
+                "Acción",
+                "Aventura",
+                "Comedia",
+                "Drama",
+                "Fantasía",
+                "Full Color",
+                "Romance",
+                "Sobrenatural",
+                "Suspenso",
+                "Terror",
+                "Webtoon",
+            ),
+        )
 
-    private class TypeFilter : Filter.Select(
-        "Formato",
-        arrayOf(
-            "Todos",
-            "Manga | manga",
-            "Manhwa | manhwa",
-            "Manhua | manhua",
-            "One shot | one_shot",
-            "Doujinshi | doujinshi",
-            "Novela | novela",
-        ),
-    )
+    private class TypeFilter :
+        Filter.Select(
+            "Formato",
+            arrayOf(
+                "Todos",
+                "Manga | manga",
+                "Manhwa | manhwa",
+                "Manhua | manhua",
+                "One shot | one_shot",
+                "Doujinshi | doujinshi",
+                "Novela | novela",
+            ),
+        )
 
-    private class StatusFilter : Filter.Select(
-        "Estado",
-        arrayOf(
-            "Todos",
-            "En emisión | en_emision",
-            "Finalizado | completado",
-            "En pausa | pausado",
-            "Cancelado | cancelado",
-        ),
-    )
+    private class StatusFilter :
+        Filter.Select(
+            "Estado",
+            arrayOf(
+                "Todos",
+                "En emisión | en_emision",
+                "Finalizado | completado",
+                "En pausa | pausado",
+                "Cancelado | cancelado",
+            ),
+        )
 
-    private class SortFilter : Filter.Select(
-        "Ordenar por",
-        arrayOf(
-            "Últimos capítulos publicados | recent",
-            "Añadidas al catálogo | new",
-            "Más leídas | popular",
-            "Mejor valoradas | rating",
-            "Más capítulos | chapters",
-            "Más lectores activos | reading",
-            "Más pendientes | planned",
-            "Más completadas | completed",
-            "Título A–Z | az",
-            "Título Z–A | za",
-        ),
-    )
+    private class SortFilter :
+        Filter.Select(
+            "Ordenar por",
+            arrayOf(
+                "Últimos capítulos publicados | recent",
+                "Añadidas al catálogo | new",
+                "Más leídas | popular",
+                "Mejor valoradas | rating",
+                "Más capítulos | chapters",
+                "Más lectores activos | reading",
+                "Más pendientes | planned",
+                "Más completadas | completed",
+                "Título A–Z | az",
+                "Título Z–A | za",
+            ),
+        )
 
     companion object {
         private val IMAGE_ID_REGEX = Regex("""/(\d+)/[^/]+/\d+\.jpg(?:\?.*)?$""")
