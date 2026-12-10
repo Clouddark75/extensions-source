@@ -1,8 +1,8 @@
 ext {
-    extName = 'ManhwaReel'
-    extClass = '.ManhwaReel'
+    extName = 'Biblio Panda'
+    extClass = '.BiblioPanda'
     baseUrl = 'https://manhwareel.com'
-    extVersionCode = 1
+    overrideVersionCode = 2
     isNsfw = false
 }
 
