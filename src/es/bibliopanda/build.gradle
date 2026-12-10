@@ -1,7 +1,8 @@
 ext {
     extName = 'Biblio Panda'
     extClass = '.BiblioPanda'
-    baseUrl = 'https://manhwareel.com'
+    themePkg = 'madara'
+    baseUrl = 'https://bibliopanda.com'
     overrideVersionCode = 2
     isNsfw = false
 }
