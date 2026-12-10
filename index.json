@@ -15773,19 +15773,19 @@
     ]
   },
   {
-    "name": "Tachiyomi: Biblio Panda",
+    "name": "Tachiyomi: BiblioPanda",
     "pkg": "eu.kanade.tachiyomi.extension.es.bibliopanda",
-    "apk": "tachiyomi-es.bibliopanda-v1.4.52.apk",
+    "apk": "tachiyomi-es.bibliopanda-v1.4.1.apk",
     "lang": "es",
-    "code": 52,
-    "version": "1.4.52",
-    "nsfw": 0,
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 1,
     "sources": [
       {
-        "name": "Biblio Panda",
+        "name": "ManhwaReel",
         "lang": "es",
-        "id": "8219271831795034464",
-        "baseUrl": "https://bibliopanda.com",
+        "id": "3616326661343617102",
+        "baseUrl": "https://manhwareel.com",
         "versionId": 1
       }
     ]
