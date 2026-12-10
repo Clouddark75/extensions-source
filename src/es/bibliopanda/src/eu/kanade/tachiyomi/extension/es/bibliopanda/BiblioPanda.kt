@@ -265,14 +265,14 @@ class BiblioPanda : HttpSource() {
         }.getOrDefault(0L)
     }
 
-    private fun Filter.Select.selectedValue(): String? {
+    private fun Filter.Select<String>.selectedValue(): String? {
         val selected = values.getOrNull(state) ?: return null
         return selected.substringAfter(" | ", selected)
             .takeIf { it.isNotBlank() && it != "Todos" }
     }
 
     private class AudienceFilter :
-        Filter.Select(
+        Filter.Select<String>(
             "Contenido",
             arrayOf(
                 "Todo el catálogo | all",
@@ -281,7 +281,7 @@ class BiblioPanda : HttpSource() {
         )
 
     private class GenreFilter :
-        Filter.Select(
+        Filter.Select<String>(
             "Género",
             arrayOf(
                 "Todos",
@@ -300,7 +300,7 @@ class BiblioPanda : HttpSource() {
         )
 
     private class TypeFilter :
-        Filter.Select(
+        Filter.Select<String>(
             "Formato",
             arrayOf(
                 "Todos",
@@ -314,7 +314,7 @@ class BiblioPanda : HttpSource() {
         )
 
     private class StatusFilter :
-        Filter.Select(
+        Filter.Select<String>(
             "Estado",
             arrayOf(
                 "Todos",
@@ -326,7 +326,7 @@ class BiblioPanda : HttpSource() {
         )
 
     private class SortFilter :
-        Filter.Select(
+        Filter.Select<String>(
             "Ordenar por",
             arrayOf(
                 "Últimos capítulos publicados | recent",
