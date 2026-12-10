@@ -1,10 +1,8 @@
 ext {
-    extName = 'Biblio Panda'
+    extName = 'BiblioPanda'
     extClass = '.BiblioPanda'
-    themePkg = 'madara'
-    baseUrl = 'https://bibliopanda.com'
-    overrideVersionCode = 2
-    isNsfw = false
+    extVersionCode = 1
+    isNsfw = true
 }
 
 apply plugin: "kei.plugins.extension.legacy"
