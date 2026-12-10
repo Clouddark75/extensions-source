@@ -2,6 +2,7 @@ ext {
     extName = 'ManhwaReel'
     extClass = '.ManhwaReel'
     baseUrl = 'https://manhwareel.com'
+    extVersionCode = 1
     isNsfw = false
 }
 
