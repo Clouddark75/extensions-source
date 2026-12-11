@@ -8,13 +8,11 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
-import eu.kanade.tachiyomi.util.asJsoup
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
-import org.jsoup.nodes.Document
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -131,6 +129,11 @@ class BiblioPanda : HttpSource() {
         SortFilter(),
     )
 
+    override fun getMangaUrl(manga: SManga): String {
+        val slug = manga.url.substringAfterLast("/")
+        return "$baseUrl/manhwa/$slug"
+    }
+
     override fun mangaDetailsRequest(manga: SManga): Request {
         val slug = manga.url.substringAfterLast("/")
         val url = "$baseUrl/api/books/$slug".toHttpUrl()
@@ -184,67 +187,45 @@ class BiblioPanda : HttpSource() {
         }.reversed()
     }
 
-    override fun pageListRequest(chapter: SChapter): Request = GET(
-        "$baseUrl${chapter.url}",
-        headers,
-    )
+    override fun pageListRequest(chapter: SChapter): Request {
+        val pathSegments = chapter.url.split("/").filter { it.isNotBlank() }
+        val slug = pathSegments.getOrNull(1)
+            ?: throw Exception("No se pudo identificar la obra del capítulo.")
+        val chapterNumber = pathSegments.lastOrNull()
+            ?: throw Exception("No se pudo identificar el número del capítulo.")
+
+        val url = baseUrl.toHttpUrl().newBuilder()
+            .addPathSegments("api/reader/$slug/$chapterNumber")
+            .build()
+
+        return GET(url, headers)
+    }
 
     override fun pageListParse(response: Response): List<Page> {
-        val document = response.asJsoup()
-        val pageElements = document.select(".reading-canvas > [data-page]")
-        if (pageElements.isEmpty()) {
-            throw Exception("No se encontraron páginas en el lector.")
+        val json = JSONObject(response.body!!.string())
+        val chapter = json.optJSONObject("chapter")
+            ?: throw Exception("No se encontró la información del capítulo en la respuesta.")
+        val pages = chapter.optJSONArray("pages") ?: JSONArray()
+
+        if (pages.length() == 0) {
+            throw Exception("La API no devolvió páginas para este capítulo.")
         }
 
-        val chapterNumber = response.request.url.pathSegments.lastOrNull()
-            ?: throw Exception("No se pudo identificar el capítulo.")
-
-        val mangaId = getMangaId(document)
-            ?: throw Exception("No se pudo identificar el ID de la obra.")
-
-        return pageElements.mapNotNull { element ->
-            val pageNumber = element.attr("data-page").toIntOrNull()
+        return (0 until pages.length()).mapNotNull { index ->
+            val imageUrl = pages.optString(index)
+                .takeIf { it.startsWith("https://") || it.startsWith("http://") }
                 ?: return@mapNotNull null
 
             Page(
-                index = pageNumber - 1,
+                index = index,
                 url = "",
-                imageUrl = "https://s2.cdnlxd.xyz/$mangaId/$chapterNumber/$pageNumber.jpg",
+                imageUrl = imageUrl,
             )
-        }
-    }
-
-    private fun getMangaId(document: Document): String? {
-        val imageUrl = document.selectFirst(
-            ".reading-canvas img[src*='s2.cdnlxd.xyz']",
-        )?.absUrl("src")
-
-        val imageId = IMAGE_ID_REGEX.find(imageUrl.orEmpty())
-            ?.groupValues
-            ?.getOrNull(1)
-
-        if (imageId != null) {
-            return imageId
-        }
-
-        val bootstrap = document.selectFirst("script#ms-bootstrap")?.data()
-            ?.takeIf { it.isNotBlank() }
-            ?: return null
-
-        return runCatching {
-            val resources = JSONObject(bootstrap).optJSONObject("resources")
-                ?: return@runCatching null
-
-            val keys = resources.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                if (key.startsWith("/books/")) {
-                    return@runCatching resources.optJSONObject(key)?.optString("id")
-                        ?.takeIf { it.isNotBlank() && it != "null" }
-                }
+        }.also { pageList ->
+            if (pageList.isEmpty()) {
+                throw Exception("La API no devolvió URL válidas para las páginas.")
             }
-            null
-        }.getOrNull()
+        }
     }
 
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
@@ -343,8 +324,6 @@ class BiblioPanda : HttpSource() {
         )
 
     companion object {
-        private val IMAGE_ID_REGEX = Regex("""/(\d+)/[^/]+/\d+\.jpg(?:\?.*)?$""")
-
         private val ISO_DATE_FORMAT = SimpleDateFormat(
             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
             Locale.US,
