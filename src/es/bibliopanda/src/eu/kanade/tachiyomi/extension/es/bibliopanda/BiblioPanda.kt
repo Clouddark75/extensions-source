@@ -110,6 +110,7 @@ class BiblioPanda : HttpSource() {
                 title = item.optString("title")
                 thumbnail_url = item.optString("cover")
                     .takeIf { it.isNotBlank() && it != "null" }
+                genre = item.optString("type").toMangaType()
             }
         }
 
@@ -155,7 +156,9 @@ class BiblioPanda : HttpSource() {
                 .takeIf { it.isNotBlank() && it != "null" }
             description = json.optString("description")
                 .takeIf { it.isNotBlank() && it != "null" }
-            genre = genres.joinToString()
+            genre = (listOf(json.optString("type").toMangaType()) + genres)
+                .filter { it.isNotBlank() }
+                .joinToString()
             status = json.optString("status").toMangaStatus()
             initialized = true
         }
@@ -229,6 +232,18 @@ class BiblioPanda : HttpSource() {
     }
 
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
+
+    private fun String.toMangaType(): String {
+        if (isBlank() || this == "null") return ""
+
+        return when (this) {
+            "one_shot" -> "One shot"
+            "doujinshi" -> "Doujinshi"
+            "novela" -> "Novela"
+            "comic" -> "Cómic"
+            else -> replace('_', ' ').replaceFirstChar { it.uppercase(Locale.ROOT) }
+        }
+    }
 
     private fun String.toMangaStatus(): Int = when (this) {
         "en_emision" -> SManga.ONGOING
