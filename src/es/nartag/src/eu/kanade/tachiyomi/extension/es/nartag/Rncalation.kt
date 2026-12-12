@@ -246,9 +246,9 @@ class Rncalation : HttpSource() {
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
     override fun getFilterList(): FilterList = FilterList(
-    SortFilter(),
-    TypeFilter(),
-    StatusFilter(),
-    GenreFilter(genresList),
-)
+        SortFilter(),
+        TypeFilter(),
+        StatusFilter(),
+        GenreFilter(genresList),
+    )
 }
