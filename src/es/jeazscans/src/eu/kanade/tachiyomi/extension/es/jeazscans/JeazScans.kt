@@ -41,8 +41,6 @@ class JeazScans : HttpSource() {
         SimpleDateFormat("dd MMM, yyyy", Locale.US)
     }
 
-    private var currentChapterUrl = baseUrl
-
     // The site migrated to custom home sections and PHP routes for search.
     override fun popularMangaRequest(page: Int): Request = directoryRequest(
         page = page,
@@ -360,8 +358,7 @@ class JeazScans : HttpSource() {
     }
 
     override fun pageListParse(response: Response): List<Page> {
-        currentChapterUrl = response.request.url.toString()
-
+        val chapterUrl = response.request.url.toString()
         val document = response.asJsoup()
 
         val imageElements = document.select(
@@ -375,6 +372,7 @@ class JeazScans : HttpSource() {
                 if (imageUrl.isNotBlank()) {
                     Page(
                         index = index,
+                        url = chapterUrl,
                         imageUrl = imageUrl,
                     )
                 } else {
@@ -389,7 +387,7 @@ class JeazScans : HttpSource() {
     override fun imageRequest(page: Page): Request = GET(
         page.imageUrl!!,
         headers.newBuilder()
-            .set("Referer", currentChapterUrl)
+            .set("Referer", page.url)
             .set(
                 "Accept",
                 "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
@@ -426,7 +424,13 @@ class JeazScans : HttpSource() {
             .sortedBy { it.orden }
             .mapNotNull { decodeVerifyToUrl(it.dataVerify) }
             .distinct()
-            .mapIndexed { idx, imageUrl -> Page(idx, imageUrl = imageUrl) }
+            .mapIndexed { idx, imageUrl ->
+                Page(
+                    index = idx,
+                    url = document.location(),
+                    imageUrl = imageUrl,
+                )
+            }
     }
 
     private fun decodeVerifyToUrl(dataVerify: String): String? {
