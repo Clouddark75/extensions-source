@@ -805,6 +805,6 @@ class JeazScans : HttpSource() {
         private val PATH_SLUG_CAP_REGEX = Regex("/leer/([^/]+)/capitulo-([0-9.]+)", RegexOption.IGNORE_CASE)
         private val MANGA_SLUG_REGEX = Regex("""MANGA_SLUG\s*=\s*["']([^"']+)["']""")
         private val CAP_INICIAL_REGEX = Regex("""CAP_INICIAL\s*=\s*["']([^"']+)["']""")
-        private val READER_TICKET_REGEX = Regex("""readerTicket\s*:\s*(\{[^}]*})""")
+        private val READER_TICKET_REGEX = Regex("""readerTicket\s*:\s*(\{[^}]*\})""")
     }
 }
