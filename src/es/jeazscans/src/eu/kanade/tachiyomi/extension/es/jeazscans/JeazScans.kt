@@ -394,6 +394,10 @@ class JeazScans : HttpSource() {
                 "Accept",
                 "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
             )
+            .set(
+                "Accept-Language",
+                "es-ES,es;q=0.9",
+            )
             .build(),
     )
 
