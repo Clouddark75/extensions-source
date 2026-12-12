@@ -8,13 +8,13 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.asJsoup
-import java.io.IOException
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
 import org.jsoup.Jsoup
 import rx.Observable
+import java.io.IOException
 
 class Rncalation : HttpSource() {
 
@@ -134,8 +134,7 @@ class Rncalation : HttpSource() {
         allChapters
     }
 
-    private fun chapterListRequest(slug: String, page: Int) =
-        GET("$baseUrl/comics/$slug/chapters?page=$page", headers)
+    private fun chapterListRequest(slug: String, page: Int) = GET("$baseUrl/comics/$slug/chapters?page=$page", headers)
 
     override fun chapterListParse(response: Response): List<SChapter> {
         val document = response.asJsoup()
@@ -247,6 +246,9 @@ class Rncalation : HttpSource() {
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
     override fun getFilterList(): FilterList = FilterList(
-        SortFilter(), TypeFilter(), StatusFilter(), GenreFilter(genresList),
-    )
+    SortFilter(),
+    TypeFilter(),
+    StatusFilter(),
+    GenreFilter(genresList),
+)
 }
