@@ -8,9 +8,12 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.asJsoup
+import java.io.IOException
+import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
+import org.jsoup.Jsoup
 import rx.Observable
 
 class Rncalation : HttpSource() {
@@ -43,7 +46,6 @@ class Rncalation : HttpSource() {
     }
 
     override fun latestUpdatesRequest(page: Int): Request = GET("$baseUrl/library?sort=updated&page=$page", headers)
-
     override fun latestUpdatesParse(response: Response): MangasPage = popularMangaParse(response)
 
     override fun searchMangaRequest(page: Int, query: String, filters: FilterList): Request {
@@ -69,10 +71,7 @@ class Rncalation : HttpSource() {
         val document = response.asJsoup()
         return SManga.create().apply {
             description = document.selectFirst("p#comic-description")?.text() ?: ""
-
-            val badges = document.select("span.inline-flex.items-center.rounded")
-                .map { it.text().trim() }
-
+            val badges = document.select("span.inline-flex.items-center.rounded").map { it.text().trim() }
             status = when {
                 badges.any {
                     it.equals("En emisión", ignoreCase = true) ||
@@ -95,32 +94,17 @@ class Rncalation : HttpSource() {
                 } -> SManga.CANCELLED
                 else -> SManga.UNKNOWN
             }
-
             val excludedBadges = listOf(
-                "emisión",
-                "en emisión",
-                "en curso",
-                "ongoing",
-                "completado",
-                "completed",
-                "pausa",
-                "en pausa",
-                "hiatus",
-                "cancelado",
-                "cancelled",
+                "emisión", "en emisión", "en curso", "ongoing",
+                "completado", "completed", "pausa", "en pausa", "hiatus",
+                "cancelado", "cancelled",
             )
-
-            genre = badges
-                .filter { it.lowercase() !in excludedBadges }
-                .distinct()
-                .joinToString(", ")
-
+            genre = badges.filter { it.lowercase() !in excludedBadges }.distinct().joinToString(", ")
             val groupName = document.selectFirst("a[href^='/groups/']")?.text()
             if (!groupName.isNullOrEmpty()) {
                 author = groupName
                 artist = groupName
             }
-
             document.select(".flex.items-baseline.justify-between.gap-2").forEach { row ->
                 val label = row.selectFirst("span.text-\\[var\\(--color-text3\\)\\]")?.text()
                 val value = row.selectFirst("span.text-\\[var\\(--color-text2\\)\\]")?.text()
@@ -150,48 +134,104 @@ class Rncalation : HttpSource() {
         allChapters
     }
 
-    private fun chapterListRequest(slug: String, page: Int) = GET("$baseUrl/comics/$slug/chapters?page=$page", headers)
+    private fun chapterListRequest(slug: String, page: Int) =
+        GET("$baseUrl/comics/$slug/chapters?page=$page", headers)
 
     override fun chapterListParse(response: Response): List<SChapter> {
         val document = response.asJsoup()
+        return document.select("a[data-chapter-id][href], button[data-chapter-id]").mapNotNull { link ->
+            val chapterNumber = link.attr("data-chapter-num").toFloatOrNull()
+                ?: return@mapNotNull null
 
-        return document.select("a[data-chapter-id][href]").mapNotNull { link ->
-            val chapterNumber = link.attr("data-chapter-num")
-                .toFloatOrNull() ?: return@mapNotNull null
+            val isLocked = link.hasAttr("data-cuty-unlock") || link.hasAttr("data-unlock-modal")
+            val chapterId = link.attr("data-chapter-id")
+            val chapterHref = link.absUrl("href")
 
-            val versionRow = link.parents()
-                .firstOrNull { it.hasAttr("data-chgroup-version-row") }
+            if (chapterHref.isEmpty() && !isLocked) {
+                return@mapNotNull null
+            }
 
-            val groupName = versionRow
-                ?.selectFirst("[data-cl-group]")
-                ?.text()
-                ?.trim()
-                .orEmpty()
-
+            val versionRow = link.parents().firstOrNull { it.hasAttr("data-chgroup-version-row") }
+            val groupName = versionRow?.selectFirst("[data-cl-group]")?.text()?.trim().orEmpty()
             val timestamp = versionRow?.selectFirst("[data-ts]")?.attr("data-ts")
                 ?: link.selectFirst("[data-ts]")?.attr("data-ts")
-                ?: link.parents()
-                    .firstOrNull { it.hasAttr("data-chapter-group") }
-                    ?.selectFirst("[data-ts]")
-                    ?.attr("data-ts")
+                ?: link.parents().firstOrNull { it.hasAttr("data-chapter-group") }
+                    ?.selectFirst("[data-ts]")?.attr("data-ts")
 
             val chapterName = link.attr("data-chapter-label").ifEmpty {
                 "Capítulo ${chapterNumber.toInt()}"
             }
 
             SChapter.create().apply {
-                url = link.absUrl("href").toHttpUrl().encodedPath
-                name = if (groupName.isNotEmpty()) {
-                    "$chapterName ($groupName)"
+                url = if (chapterHref.isNotEmpty()) {
+                    chapterHref.toHttpUrl().encodedPath
                 } else {
-                    chapterName
+                    "/__locked__/$chapterId"
+                }
+                name = buildString {
+                    append(chapterName)
+                    if (groupName.isNotEmpty()) append(" ($groupName)")
+                    if (isLocked) append(" 🔒")
                 }
                 chapter_number = chapterNumber
                 date_upload = timestamp?.let {
-                    runCatching {
-                        java.time.Instant.parse(it).toEpochMilli()
-                    }.getOrNull()
+                    runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull()
                 } ?: 0L
+            }
+        }
+    }
+
+    override fun fetchPageList(chapter: SChapter): Observable<List<Page>> = Observable.fromCallable {
+        if (chapter.url.startsWith("/__locked__/")) {
+            throw IOException("Este capítulo está bloqueado y todavía no se ha implementado su desbloqueo.")
+        }
+
+        client.newCall(pageListRequest(chapter)).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IOException("Error al cargar el capítulo: HTTP ${response.code}")
+            }
+
+            val html = response.peekBody(4L * 1024 * 1024).string()
+            val document = Jsoup.parse(html, response.request.url.toString())
+            val redirectForm = document.selectFirst("form#rk_redirect[action]")
+
+            if (redirectForm == null) {
+                pageListParse(response)
+            } else {
+                val actionUrl = redirectForm.absUrl("action").toHttpUrl()
+
+                if (actionUrl.host != "rn.consejosdefinanzas.top") {
+                    throw IOException("Dominio de redirección no reconocido: ${actionUrl.host}")
+                }
+
+                val formFields = redirectForm.select("input[name]").associate {
+                    it.attr("name") to it.attr("value")
+                }
+
+                val requiredFields = listOf("rt", "chapter_id", "manga_id", "slug", "redirect_url")
+                if (requiredFields.any { formFields[it].isNullOrEmpty() }) {
+                    throw IOException("El formulario de redirección está incompleto.")
+                }
+
+                val formBody = FormBody.Builder().apply {
+                    redirectForm.select("input[name]").forEach { input ->
+                        add(input.attr("name"), input.attr("value"))
+                    }
+                }.build()
+
+                val redirectRequest = Request.Builder()
+                    .url(actionUrl)
+                    .post(formBody)
+                    .header("Referer", response.request.url.toString())
+                    .header("Origin", "${actionUrl.scheme}://${actionUrl.host}")
+                    .build()
+
+                client.newCall(redirectRequest).execute().use { readerResponse ->
+                    if (!readerResponse.isSuccessful) {
+                        throw IOException("Error al abrir el lector: HTTP ${readerResponse.code}")
+                    }
+                    pageListParse(readerResponse)
+                }
             }
         }
     }
@@ -207,9 +247,6 @@ class Rncalation : HttpSource() {
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
     override fun getFilterList(): FilterList = FilterList(
-        SortFilter(),
-        TypeFilter(),
-        StatusFilter(),
-        GenreFilter(genresList),
+        SortFilter(), TypeFilter(), StatusFilter(), GenreFilter(genresList),
     )
 }
