@@ -14,10 +14,13 @@ import keiyoushi.utils.parseAs
 import keiyoushi.utils.tryParse
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.jsoup.nodes.Document
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -361,27 +364,205 @@ class JeazScans : HttpSource() {
         val chapterUrl = response.request.url.toString()
         val document = response.asJsoup()
 
-        val imageElements = document.select(
-            "img.reader-page-image",
-        )
+        val imageElements = document.select("img.reader-page-image")
 
-        if (imageElements.isNotEmpty()) {
-            return imageElements.mapIndexedNotNull { index, element ->
-                val imageUrl = element.attr("abs:data-src")
+        val htmlPages = imageElements.mapIndexedNotNull { index, element ->
+            val imageUrl = element
+                .attr("abs:data-src")
+                .ifBlank { element.attr("abs:src") }
 
-                if (imageUrl.isNotBlank()) {
-                    Page(
-                        index = index,
-                        url = chapterUrl,
-                        imageUrl = imageUrl,
-                    )
-                } else {
-                    null
-                }
+            if (imageUrl.isNotBlank()) {
+                Page(
+                    index = index,
+                    url = chapterUrl,
+                    imageUrl = imageUrl,
+                )
+            } else {
+                null
             }
         }
 
-        return fetchPagesFromApi(document)
+        val ticketPages = runCatching {
+            fetchPagesFromTicket(document, imageElements.size)
+        }.getOrNull()
+
+        if (!ticketPages.isNullOrEmpty()) {
+            return ticketPages
+        }
+
+        val legacyPages = runCatching {
+            fetchPagesFromApi(document)
+        }.getOrNull()
+
+        if (!legacyPages.isNullOrEmpty()) {
+            return legacyPages
+        }
+
+        if (htmlPages.isNotEmpty()) {
+            return htmlPages
+        }
+
+        throw Exception("Could not load chapter pages")
+    }
+
+    private fun fetchPagesFromTicket(
+        document: Document,
+        totalPages: Int,
+    ): List<Page> {
+        val chapterUrl = document.location()
+        val chapterHttpUrl = chapterUrl.toHttpUrlOrNull()
+            ?: throw Exception("Invalid chapter URL")
+
+        val scriptContent = document
+            .select("script")
+            .joinToString("\n") { it.data() + "\n" + it.html() }
+
+        val ticketObject = READER_TICKET_REGEX
+            .find(scriptContent)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?: throw Exception("Reader ticket not found")
+
+        val ticket = org.json.JSONObject(ticketObject)
+
+        val chapter = ticket.optInt("chapter", -1)
+        val nonce = ticket.optString("nonce")
+        val bits = ticket.optInt("bits", 0)
+        val ticketPath = ticket.optString("url")
+
+        if (chapter < 0 || nonce.isBlank() || ticketPath.isBlank()) {
+            throw Exception("Invalid reader ticket")
+        }
+
+        val counter = calculateTicketProof(nonce, bits)
+
+        val ticketUrl = chapterHttpUrl.resolve(ticketPath)
+            ?: throw Exception("Could not resolve ticket URL")
+
+        val requestBody = org.json.JSONObject()
+            .put("chapter", chapter)
+            .put("nonce", nonce)
+            .put("counter", counter)
+            .toString()
+            .toRequestBody("application/json".toMediaType())
+
+        val requestHeaders = headers.newBuilder()
+            .set("Referer", chapterUrl)
+            .set("Origin", baseUrl)
+            .set("Accept", "application/json")
+            .set("Cache-Control", "no-cache")
+            .set("Pragma", "no-cache")
+            .build()
+
+        val json = client.newCall(
+            Request.Builder()
+                .url(ticketUrl)
+                .headers(requestHeaders)
+                .post(requestBody)
+                .build(),
+        ).execute().use { result ->
+            if (!result.isSuccessful) {
+                throw Exception("HTTP ${result.code} requesting reader ticket")
+            }
+
+            result.body.string()
+        }
+
+        val response = org.json.JSONObject(json)
+
+        if (!response.optBoolean("success", false)) {
+            throw Exception("Reader ticket request failed")
+        }
+
+        val pageArray = response.optJSONArray("pages")
+            ?: throw Exception("Reader ticket returned no pages")
+
+        val chapterPages = sortedMapOf<Int, String>()
+
+        // The HTML normally contains the first page.
+        val imageElements = document.select("img.reader-page-image")
+
+        imageElements.forEachIndexed { index, element ->
+            val imageUrl = element
+                .attr("abs:data-src")
+                .ifBlank { element.attr("abs:src") }
+
+            if (imageUrl.isNotBlank()) {
+                chapterPages[index] = imageUrl
+            }
+        }
+
+        // The API indices match pageElements[] in the site's reader script.
+        // Do not subtract one from the returned index.
+        for (i in 0 until pageArray.length()) {
+            val page = pageArray.optJSONObject(i) ?: continue
+            val index = page.optInt("index", -1)
+            val imageUrl = page.optString("url")
+
+            if (index !in 0 until totalPages || imageUrl.isBlank()) {
+                continue
+            }
+
+            val resolvedUrl = chapterHttpUrl.resolve(imageUrl)?.toString()
+                ?: continue
+
+            chapterPages[index] = resolvedUrl
+        }
+
+        if (chapterPages.isEmpty()) {
+            throw Exception("Reader ticket returned no usable pages")
+        }
+
+        return chapterPages.map { (index, imageUrl) ->
+            Page(
+                index = index,
+                url = chapterUrl,
+                imageUrl = imageUrl,
+            )
+        }
+    }
+
+    private fun calculateTicketProof(
+        nonce: String,
+        bits: Int,
+    ): String {
+        if (bits <= 0) return "0"
+
+        if (bits > 256) {
+            throw Exception("Invalid reader ticket proof difficulty")
+        }
+
+        val digest = MessageDigest.getInstance("SHA-256")
+        val fullBytes = bits shr 3
+        val rest = bits and 7
+        val mask = if (rest > 0) {
+            (0xFF shl (8 - rest)) and 0xFF
+        } else {
+            0
+        }
+
+        for (counter in 0 until MAX_TICKET_COUNTER) {
+            val hash = digest.digest("$nonce:$counter".toByteArray(Charsets.UTF_8))
+
+            var valid = true
+
+            for (i in 0 until fullBytes) {
+                if ((hash[i].toInt() and 0xFF) != 0) {
+                    valid = false
+                    break
+                }
+            }
+
+            if (valid && rest > 0) {
+                valid = ((hash[fullBytes].toInt() and 0xFF) and mask) == 0
+            }
+
+            if (valid) {
+                return counter.toString()
+            }
+        }
+
+        throw Exception("Could not solve reader ticket proof")
     }
 
     override fun imageRequest(page: Page): Request = GET(
@@ -617,10 +798,13 @@ class JeazScans : HttpSource() {
         )
 
     companion object {
+        private const val MAX_TICKET_COUNTER = 100_000_000
+
         private val SINOPSIS_REGEX = Regex("^SINOPSIS:?\\s*", RegexOption.IGNORE_CASE)
         private val NUMBER_REGEX = Regex("""\d+""")
         private val PATH_SLUG_CAP_REGEX = Regex("/leer/([^/]+)/capitulo-([0-9.]+)", RegexOption.IGNORE_CASE)
         private val MANGA_SLUG_REGEX = Regex("""MANGA_SLUG\s*=\s*["']([^"']+)["']""")
         private val CAP_INICIAL_REGEX = Regex("""CAP_INICIAL\s*=\s*["']([^"']+)["']""")
+        private val READER_TICKET_REGEX = Regex("""readerTicket\s*:\s*(\{[^}]*})""")
     }
 }
