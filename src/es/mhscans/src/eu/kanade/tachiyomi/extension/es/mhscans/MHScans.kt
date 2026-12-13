@@ -28,7 +28,7 @@ import java.time.temporal.ChronoUnit
 @Source
 abstract class MHScans : KeiSource() {
 
-    override fun OkHttpClient.Builder.configureClient() = Unit
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter("views")))
 
