@@ -4,7 +4,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -25,14 +24,11 @@ import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class MHScans : KeiSource() {
 
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(1, 3.seconds) {
-        it.host == baseUrl.toHttpUrl().host && !it.encodedPath.startsWith("/uploads/")
-    }
+    override fun OkHttpClient.Builder.configureClient() = Unit
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter("views")))
 
