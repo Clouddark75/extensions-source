@@ -29,7 +29,7 @@ abstract class MangaMukai : KeiSource() {
 
     private val wpUrl get() = "$baseUrl/wp-json/wp/v2"
 
-    override fun OkHttpClient.Builder.configureClient() = Unit
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter(SortFilter.VIEWS)))
 
