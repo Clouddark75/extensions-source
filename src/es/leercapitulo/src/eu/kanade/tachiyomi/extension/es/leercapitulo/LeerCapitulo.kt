@@ -24,7 +24,7 @@ import java.time.format.DateTimeFormatter
 
 @Source
 abstract class LeerCapitulo : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() = Unit
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val mangas = client.get(baseUrl, Fetch.DOCUMENT).asJsoup().select(".lc-slide").map { element ->
