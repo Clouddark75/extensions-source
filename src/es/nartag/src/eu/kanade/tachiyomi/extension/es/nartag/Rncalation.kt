@@ -5,7 +5,6 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.network.post
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -18,11 +17,10 @@ import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class Rncalation : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(2, 1.seconds).addInterceptor { chain ->
+    override fun OkHttpClient.Builder.configureClient() = addInterceptor { chain ->
         val response = chain.proceed(chain.request())
         // Without the mv_ck cookie the site serves a JS page that sets it and reloads; the cookie is saved by now, so retry once
         if (response.header("Set-Cookie")?.startsWith("mv_ck=") == true && response.peekBody(4096).string().contains("mv-verifying")) {
