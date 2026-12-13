@@ -66,7 +66,7 @@ abstract class ImperioManhwa :
 
     private val baseHttpUrl get() = baseUrl.toHttpUrl()
 
-    override fun OkHttpClient.Builder.configureClient() = Unit
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override suspend fun getPopularMangaList(page: Int) = library(page, listOf("orden" to "vistas"))
 
