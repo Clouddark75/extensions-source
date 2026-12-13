@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -22,11 +21,10 @@ import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class LeerCapitulo : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(1, 3.seconds) { it.host == baseUrl.toHttpUrl().host }
+    override fun OkHttpClient.Builder.configureClient() = Unit
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val mangas = client.get(baseUrl, Fetch.DOCUMENT).asJsoup().select(".lc-slide").map { element ->
