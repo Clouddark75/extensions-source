@@ -11,7 +11,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.lib.i18n.Intl
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -67,7 +66,7 @@ abstract class ImperioManhwa :
 
     private val baseHttpUrl get() = baseUrl.toHttpUrl()
 
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(2) { it.host == baseHttpUrl.host }
+    override fun OkHttpClient.Builder.configureClient() = Unit
 
     override suspend fun getPopularMangaList(page: Int) = library(page, listOf("orden" to "vistas"))
 
