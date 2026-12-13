@@ -5,7 +5,6 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.addCookie
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -27,15 +26,13 @@ import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class OrckuMangas : KeiSource() {
     private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     override fun OkHttpClient.Builder.configureClient() = apply {
-        addCookie("orcku_mayor_edad" to "1")
-        rateLimit(3, 1.seconds)
+    addCookie("orcku_mayor_edad" to "1")
     }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter()))
