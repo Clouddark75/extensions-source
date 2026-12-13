@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -30,7 +29,7 @@ abstract class MangaMukai : KeiSource() {
 
     private val wpUrl get() = "$baseUrl/wp-json/wp/v2"
 
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(2) { it.encodedPath.startsWith("/wp-json/") }
+    override fun OkHttpClient.Builder.configureClient() = Unit
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter(SortFilter.VIEWS)))
 
