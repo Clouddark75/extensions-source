@@ -25906,24 +25906,24 @@
     ]
   },
   {
-    "name": "Yuri-Online",
+    "name": "ManhwaReel",
     "pkg": "eu.kanade.tachiyomi.extension.es.yurionline",
-    "apk": "tachiyomi-es.yurionline-v1.6.65.apk",
-    "jar": "tachiyomi-es.yurionline-v1.6.65.jar",
-    "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.yurionline-v1.6.65.apk",
-    "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.yurionline-v1.6.65.jar",
+    "apk": "tachiyomi-es.yurionline-v1.6.2.apk",
+    "jar": "tachiyomi-es.yurionline-v1.6.2.jar",
+    "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.yurionline-v1.6.2.apk",
+    "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.yurionline-v1.6.2.jar",
     "icon": "eu.kanade.tachiyomi.extension.es.yurionline.png",
     "lang": "es",
-    "code": 106065,
-    "version": "1.6.65",
-    "nsfw": 2,
+    "code": 106002,
+    "version": "1.6.2",
+    "nsfw": 1,
     "contentWarning": "MIXED",
     "sources": [
       {
-        "name": "Yuri-Online",
+        "name": "ManhwaReel",
         "lang": "es",
-        "id": 3410370616110029377,
-        "baseUrl": "https://yuri-online.com"
+        "id": 3616326661343617102,
+        "baseUrl": "https://manhwareel.com"
       }
     ]
   },
