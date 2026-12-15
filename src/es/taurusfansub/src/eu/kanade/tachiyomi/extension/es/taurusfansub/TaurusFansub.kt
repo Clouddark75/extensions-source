@@ -7,14 +7,12 @@ import androidx.preference.SwitchPreferenceCompat
 import eu.kanade.tachiyomi.multisrc.madara.Madara
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import keiyoushi.annotation.Source
-import keiyoushi.network.rateLimit
 import keiyoushi.source.model.SChapter
 import keiyoushi.utils.getPreferences
 import okhttp3.OkHttpClient
 import org.jsoup.nodes.Element
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class TaurusFansub :
@@ -23,7 +21,7 @@ abstract class TaurusFansub :
     override val supportsPostId = false
     override val chapterDateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ROOT)
 
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(2, 1.seconds)
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override val chapterMode = ChapterMode.MangaAjax
 
