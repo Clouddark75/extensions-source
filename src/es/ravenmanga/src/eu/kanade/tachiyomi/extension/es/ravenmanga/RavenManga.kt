@@ -6,7 +6,6 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.network.post
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -25,9 +24,7 @@ import java.util.Calendar
 
 @Source
 abstract class RavenManga : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() = apply {
-        rateLimit(2) { it.host == baseUrl.toHttpUrl().host }
-    }
+    override fun OkHttpClient.Builder.configureClient() = this
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val document = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
