@@ -34,6 +34,7 @@ import org.jsoup.nodes.Element
 import java.text.Normalizer
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class IkigaiMangas : KeiSource() {
