@@ -7,7 +7,6 @@ import keiyoushi.network.Fetch
 import keiyoushi.network.addCookie
 import keiyoushi.network.get
 import keiyoushi.network.post
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -35,12 +34,11 @@ import org.jsoup.nodes.Element
 import java.text.Normalizer
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class IkigaiMangas : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = addCookie("is-adult-enabled" to "true")
-        .rateLimit(1, 2.seconds) { it.host == baseUrl.toHttpUrl().host }
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder =
+        addCookie("is-adult-enabled" to "true")
 
     private val imageCdnUrl: String = "https://image2.ikigaimangas.cloud"
 
