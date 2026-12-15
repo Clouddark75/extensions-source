@@ -28,11 +28,9 @@ abstract class ManhwaReel : KeiSource() {
         add("Accept-Language", "es-ES,es;q=0.9")
     }
 
-    override suspend fun getPopularMangaList(page: Int): MangasPage =
-        parseMangaList(fetchJson(catalogUrl(page, "popular")))
+    override suspend fun getPopularMangaList(page: Int): MangasPage = parseMangaList(fetchJson(catalogUrl(page, "popular")))
 
-    override suspend fun getLatestMangaList(page: Int): MangasPage =
-        parseMangaList(fetchJson(catalogUrl(page, "recent")))
+    override suspend fun getLatestMangaList(page: Int): MangasPage = parseMangaList(fetchJson(catalogUrl(page, "recent")))
 
     override suspend fun getSearchMangaList(
         page: Int,
@@ -215,20 +213,18 @@ abstract class ManhwaReel : KeiSource() {
         }.reversed()
     }
 
-    private suspend fun fetchJson(url: String): JSONObject =
-        client.get(url, Fetch.XHR).use { response ->
-            JSONObject(response.body!!.string())
-        }
+    private suspend fun fetchJson(url: String): JSONObject = client.get(url, Fetch.XHR).use { response ->
+        JSONObject(response.body!!.string())
+    }
 
-    private fun catalogUrl(page: Int, sort: String): String =
-        baseUrl.toHttpUrl().newBuilder()
-            .addPathSegments("api/catalog")
-            .addQueryParameter("page", page.toString())
-            .addQueryParameter("audience", "all")
-            .addQueryParameter("sort", sort)
-            .addQueryParameter("genreMode", "all")
-            .build()
-            .toString()
+    private fun catalogUrl(page: Int, sort: String): String = baseUrl.toHttpUrl().newBuilder()
+        .addPathSegments("api/catalog")
+        .addQueryParameter("page", page.toString())
+        .addQueryParameter("audience", "all")
+        .addQueryParameter("sort", sort)
+        .addQueryParameter("genreMode", "all")
+        .build()
+        .toString()
 
     private fun String.toMangaType(): String {
         if (isBlank() || this == "null") return ""
