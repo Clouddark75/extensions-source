@@ -26,8 +26,7 @@ import kotlin.time.Instant
 abstract class Nexusscanlation : KeiSource() {
     private val apiBaseUrl = "https://api.nexusscanlation.com/api/v1"
 
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder =
-        addInterceptor(ImageInterceptor())
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = addInterceptor(ImageInterceptor())
 
     override fun Headers.Builder.configureHeaders(): Headers.Builder = add("Accept-Language", "es-419,es;q=0.9,es-ES;q=0.8")
 
