@@ -37,8 +37,7 @@ import java.util.Locale
 
 @Source
 abstract class IkigaiMangas : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder =
-        addCookie("is-adult-enabled" to "true")
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = addCookie("is-adult-enabled" to "true")
 
     private val imageCdnUrl: String = "https://image2.ikigaimangas.cloud"
 
