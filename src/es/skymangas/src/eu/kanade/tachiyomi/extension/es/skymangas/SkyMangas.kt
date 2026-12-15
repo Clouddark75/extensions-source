@@ -4,7 +4,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -27,7 +26,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
-import kotlin.time.Duration.Companion.minutes
 
 @Source
 abstract class SkyMangas : KeiSource() {
@@ -38,9 +36,6 @@ abstract class SkyMangas : KeiSource() {
 
     // API allows 100 requests per minute
     override fun OkHttpClient.Builder.configureClient() = addInterceptor(::reissuePageToken)
-        .rateLimit(permits = 90, period = 1.minutes) {
-            it.host == API_ROOT.host && it.encodedPath.startsWith("/api/v1/") && !it.encodedPath.startsWith("/api/v1/images/")
-        }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getSearchMangaList(page, "", FilterList(SortFilter(), AvailabilityFilter()))
 
