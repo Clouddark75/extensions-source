@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -21,15 +20,14 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.Locale
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Source
 abstract class Nexusscanlation : KeiSource() {
     private val apiBaseUrl = "https://api.nexusscanlation.com/api/v1"
 
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = addInterceptor(ImageInterceptor())
-        .rateLimit(1, 3.seconds) { it.host == "api.nexusscanlation.com" } // API: max 1 request per 3 seconds
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder =
+        addInterceptor(ImageInterceptor())
 
     override fun Headers.Builder.configureHeaders(): Headers.Builder = add("Accept-Language", "es-419,es;q=0.9,es-ES;q=0.8")
 
