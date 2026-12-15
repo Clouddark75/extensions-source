@@ -26,6 +26,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import kotlin.time.Duration.Companion.minutes
 
 @Source
 abstract class SkyMangas : KeiSource() {
