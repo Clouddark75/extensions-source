@@ -1,17 +1,17 @@
-import io.github.keiyoushi.gradle.api.ContentWarning
-
 plugins {
     alias(kei.plugins.extension)
 }
 
 keiyoushi {
-    name = "Yuri-Online"
-    versionCode = 0
-    contentWarning = ContentWarning.MIXED
-    theme = "madara"
+    name = "ManhwaReel"
+    versionCode = 2
 
     source {
         lang = "es"
-        baseUrl = "https://yuri-online.com"
+        baseUrl = "https://manhwareel.com"
+    }
+
+    deeplink {
+        path("/manhwa/..*")
     }
 }
