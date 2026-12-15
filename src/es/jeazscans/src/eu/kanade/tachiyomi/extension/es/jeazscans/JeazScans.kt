@@ -5,7 +5,6 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.network.post
-import keiyoushi.network.rateLimit
 import keiyoushi.source.KeiSource
 import keiyoushi.source.model.MangasPage
 import keiyoushi.source.model.Page
@@ -26,13 +25,10 @@ import okhttp3.OkHttpClient
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.util.Calendar
-import kotlin.time.Duration.Companion.seconds
 
 @Source
 abstract class JeazScans : KeiSource() {
     override fun OkHttpClient.Builder.configureClient() = this
-        .rateLimit(25, 40.seconds) { it.encodedPath == "/api_capitulos_manga.php" }
-        .rateLimit(20, 100.seconds) { it.pathSegments.first() == "leer" }
 
     override suspend fun getPopularMangaList(page: Int) = getSearchMangaList(page, "", FilterList(SortFilter(SortFilter.POPULAR)))
 
