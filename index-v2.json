@@ -2288,6 +2288,27 @@
         ]
       },
       {
+        "name": "Google Drive",
+        "packageName": "eu.kanade.tachiyomi.extension.all.googledrive",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.googledrive-v1.6.0.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.googledrive-v1.6.0.jar",
+          "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.googledrive.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106000",
+        "versionName": "1.6.0",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "1634509943585349172",
+            "name": "Google Drive",
+            "language": "all",
+            "baseUrl": "https://drive.google.com"
+          }
+        ]
+      },
+      {
         "name": "Grabber Zone",
         "packageName": "eu.kanade.tachiyomi.extension.all.grabberzone",
         "resources": {
@@ -4205,13 +4226,13 @@
         "name": "Luscious",
         "packageName": "eu.kanade.tachiyomi.extension.all.luscious",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.luscious-v1.6.6.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.luscious-v1.6.6.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.luscious-v1.6.8.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.luscious-v1.6.8.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.luscious.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106006",
-        "versionName": "1.6.6",
+        "versionCode": "106008",
+        "versionName": "1.6.8",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -5165,13 +5186,13 @@
         "name": "MangaFire",
         "packageName": "eu.kanade.tachiyomi.extension.all.mangafire",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.mangafire-v1.6.42.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.mangafire-v1.6.42.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.mangafire-v1.6.44.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.mangafire-v1.6.44.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.mangafire.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106042",
-        "versionName": "1.6.42",
+        "versionCode": "106044",
+        "versionName": "1.6.44",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -6455,13 +6476,13 @@
         "name": "Manta Comics",
         "packageName": "eu.kanade.tachiyomi.extension.all.manta",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.manta-v1.6.12.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.manta-v1.6.12.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.manta-v1.6.13.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.manta-v1.6.13.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.manta.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106012",
-        "versionName": "1.6.12",
+        "versionCode": "106013",
+        "versionName": "1.6.13",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -6578,13 +6599,13 @@
         "name": "Mitaku",
         "packageName": "eu.kanade.tachiyomi.extension.all.mitaku",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.mitaku-v1.6.5.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.mitaku-v1.6.5.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.mitaku-v1.6.6.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.mitaku-v1.6.6.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.mitaku.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106005",
-        "versionName": "1.6.5",
+        "versionCode": "106006",
+        "versionName": "1.6.6",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -8486,13 +8507,13 @@
         "name": "Tappytoon",
         "packageName": "eu.kanade.tachiyomi.extension.all.tappytoon",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.tappytoon-v1.6.4.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.tappytoon-v1.6.4.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.tappytoon-v1.6.5.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.tappytoon-v1.6.5.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.tappytoon.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106004",
-        "versionName": "1.6.4",
+        "versionCode": "106005",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -8993,13 +9014,13 @@
         "name": "Webtoons.com",
         "packageName": "eu.kanade.tachiyomi.extension.all.webtoons",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.webtoons-v1.6.6.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.webtoons-v1.6.6.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-all.webtoons-v1.6.7.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-all.webtoons-v1.6.7.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.all.webtoons.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106006",
-        "versionName": "1.6.6",
+        "versionCode": "106007",
+        "versionName": "1.6.7",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -10265,13 +10286,13 @@
         "name": "Azora",
         "packageName": "eu.kanade.tachiyomi.extension.ar.azora",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.azora-v1.6.75.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.azora-v1.6.75.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.azora-v1.6.76.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.azora-v1.6.76.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ar.azora.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106075",
-        "versionName": "1.6.75",
+        "versionCode": "106076",
+        "versionName": "1.6.76",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -10496,13 +10517,13 @@
         "name": "Hentai Slayer",
         "packageName": "eu.kanade.tachiyomi.extension.ar.hentaislayer",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.hentaislayer-v1.6.1.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.hentaislayer-v1.6.1.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.hentaislayer-v1.6.2.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.hentaislayer-v1.6.2.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ar.hentaislayer.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -11147,13 +11168,13 @@
         "name": "ProComic",
         "packageName": "eu.kanade.tachiyomi.extension.ar.procomic",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.procomic-v1.6.13.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.procomic-v1.6.13.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ar.procomic-v1.6.14.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ar.procomic-v1.6.14.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ar.procomic.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106013",
-        "versionName": "1.6.13",
+        "versionCode": "106014",
+        "versionName": "1.6.14",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -11357,13 +11378,13 @@
         "name": "Bangla Manga",
         "packageName": "eu.kanade.tachiyomi.extension.bn.banglamanga",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-bn.banglamanga-v1.6.1.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-bn.banglamanga-v1.6.1.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-bn.banglamanga-v1.6.2.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-bn.banglamanga-v1.6.2.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.bn.banglamanga.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -11777,13 +11798,13 @@
         "name": "Vortex Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.arvenscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.arvenscans-v1.6.91.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.arvenscans-v1.6.91.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.arvenscans-v1.6.92.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.arvenscans-v1.6.92.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.arvenscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106091",
-        "versionName": "1.6.91",
+        "versionCode": "106092",
+        "versionName": "1.6.92",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -12659,13 +12680,13 @@
         "name": "Comizy",
         "packageName": "eu.kanade.tachiyomi.extension.en.comizy",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.comizy-v1.6.13.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.comizy-v1.6.13.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.comizy-v1.6.14.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.comizy-v1.6.14.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.comizy.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106013",
-        "versionName": "1.6.13",
+        "versionCode": "106014",
+        "versionName": "1.6.14",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -13730,13 +13751,13 @@
         "name": "GEDE Comix",
         "packageName": "eu.kanade.tachiyomi.extension.en.gedecomix",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.gedecomix-v1.6.65.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.gedecomix-v1.6.65.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.gedecomix-v1.6.66.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.gedecomix-v1.6.66.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.gedecomix.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106065",
-        "versionName": "1.6.65",
+        "versionCode": "106066",
+        "versionName": "1.6.66",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -14486,13 +14507,13 @@
         "name": "Hijala Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.hijalascans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.hijalascans-v1.6.29.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.hijalascans-v1.6.29.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.hijalascans-v1.6.30.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.hijalascans-v1.6.30.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.hijalascans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106029",
-        "versionName": "1.6.29",
+        "versionCode": "106030",
+        "versionName": "1.6.30",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -14723,13 +14744,13 @@
         "name": "Hive Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.infernalvoidscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.infernalvoidscans-v1.6.73.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.infernalvoidscans-v1.6.73.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.infernalvoidscans-v1.6.74.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.infernalvoidscans-v1.6.74.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.infernalvoidscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106073",
-        "versionName": "1.6.73",
+        "versionCode": "106074",
+        "versionName": "1.6.74",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -15983,13 +16004,13 @@
         "name": "MangaK",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangabuddy",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.mangabuddy-v1.6.44.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.mangabuddy-v1.6.44.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.mangabuddy-v1.6.45.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.mangabuddy-v1.6.45.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.mangabuddy.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106044",
-        "versionName": "1.6.44",
+        "versionCode": "106045",
+        "versionName": "1.6.45",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -17024,13 +17045,13 @@
         "name": "Mangahere",
         "packageName": "eu.kanade.tachiyomi.extension.en.mangahere",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.mangahere-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.mangahere-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.mangahere-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.mangahere-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.mangahere.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -18956,13 +18977,13 @@
         "name": "Nyx Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.nyxscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.nyxscans-v1.6.33.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.nyxscans-v1.6.33.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.nyxscans-v1.6.34.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.nyxscans-v1.6.34.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.nyxscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106033",
-        "versionName": "1.6.33",
+        "versionCode": "106034",
+        "versionName": "1.6.34",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -19229,13 +19250,13 @@
         "name": "Orion Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.orionscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.orionscans-v1.6.29.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.orionscans-v1.6.29.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.orionscans-v1.6.30.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.orionscans-v1.6.30.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.orionscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106029",
-        "versionName": "1.6.29",
+        "versionCode": "106030",
+        "versionName": "1.6.30",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -20426,13 +20447,13 @@
         "name": "Sana Scans",
         "packageName": "eu.kanade.tachiyomi.extension.en.sanascans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.sanascans-v1.6.29.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.sanascans-v1.6.29.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.sanascans-v1.6.30.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.sanascans-v1.6.30.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.sanascans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106029",
-        "versionName": "1.6.29",
+        "versionCode": "106030",
+        "versionName": "1.6.30",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -20846,20 +20867,20 @@
         "name": "Team Shadowi",
         "packageName": "eu.kanade.tachiyomi.extension.en.teamshadowi",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.teamshadowi-v1.6.4.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.teamshadowi-v1.6.4.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.teamshadowi-v1.6.5.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.teamshadowi-v1.6.5.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.teamshadowi.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106004",
-        "versionName": "1.6.4",
+        "versionCode": "106005",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "1326600535134927871",
             "name": "Team Shadowi",
             "language": "en",
-            "baseUrl": "https://www.team-shadowi.com"
+            "baseUrl": "https://www.teamshadowi.org"
           }
         ]
       },
@@ -20867,20 +20888,20 @@
         "name": "Temple Scan",
         "packageName": "eu.kanade.tachiyomi.extension.en.templescan",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.templescan-v1.6.71.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.templescan-v1.6.71.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.templescan-v1.6.72.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.templescan-v1.6.72.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.templescan.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106071",
-        "versionName": "1.6.71",
+        "versionCode": "106072",
+        "versionName": "1.6.72",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "4210732525216763379",
             "name": "Temple Scan",
             "language": "en",
-            "baseUrl": "https://templetoons.com"
+            "baseUrl": "https://templecomic.com"
           }
         ]
       },
@@ -21287,13 +21308,13 @@
         "name": "ToonTop",
         "packageName": "eu.kanade.tachiyomi.extension.en.toonilyme",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.toonilyme-v1.6.15.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.toonilyme-v1.6.15.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-en.toonilyme-v1.6.16.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-en.toonilyme-v1.6.16.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.en.toonilyme.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106015",
-        "versionName": "1.6.15",
+        "versionCode": "106016",
+        "versionName": "1.6.16",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -23558,13 +23579,13 @@
         "name": "LeerMangaEsp",
         "packageName": "eu.kanade.tachiyomi.extension.es.leermangaesp",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.leermangaesp-v1.6.1.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.leermangaesp-v1.6.1.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.leermangaesp-v1.6.2.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.leermangaesp-v1.6.2.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.leermangaesp.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -23684,13 +23705,13 @@
         "name": "Manga Crab",
         "packageName": "eu.kanade.tachiyomi.extension.es.mangacrab",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.mangacrab-v1.6.27.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.mangacrab-v1.6.27.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.mangacrab-v1.6.29.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.mangacrab-v1.6.29.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.mangacrab.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106027",
-        "versionName": "1.6.27",
+        "versionCode": "106029",
+        "versionName": "1.6.29",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24041,13 +24062,13 @@
         "name": "MHScans",
         "packageName": "eu.kanade.tachiyomi.extension.es.mhscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.mhscans-v1.6.72.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.mhscans-v1.6.72.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.mhscans-v1.6.73.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.mhscans-v1.6.73.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.mhscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106072",
-        "versionName": "1.6.72",
+        "versionCode": "106073",
+        "versionName": "1.6.73",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24230,13 +24251,13 @@
         "name": "Olympus Scanlation",
         "packageName": "eu.kanade.tachiyomi.extension.es.olympusscanlation",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.olympusscanlation-v1.6.5.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.olympusscanlation-v1.6.5.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.olympusscanlation-v1.6.6.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.olympusscanlation-v1.6.6.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.olympusscanlation.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106005",
-        "versionName": "1.6.5",
+        "versionCode": "106006",
+        "versionName": "1.6.6",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24572,13 +24593,13 @@
         "name": "Shonen Semanal",
         "packageName": "eu.kanade.tachiyomi.extension.es.shonensemanal",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.shonensemanal-v1.6.0.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.shonensemanal-v1.6.0.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.shonensemanal-v1.6.1.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.shonensemanal-v1.6.1.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.shonensemanal.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106000",
-        "versionName": "1.6.0",
+        "versionCode": "106001",
+        "versionName": "1.6.1",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24677,13 +24698,13 @@
         "name": "Submanhwa",
         "packageName": "eu.kanade.tachiyomi.extension.es.submanhwa",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.submanhwa-v1.6.5.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.submanhwa-v1.6.5.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.submanhwa-v1.6.6.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.submanhwa-v1.6.6.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.submanhwa.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106005",
-        "versionName": "1.6.5",
+        "versionCode": "106006",
+        "versionName": "1.6.6",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24824,13 +24845,13 @@
         "name": "TopComicPorno",
         "packageName": "eu.kanade.tachiyomi.extension.es.topcomicporno",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.topcomicporno-v1.6.65.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.topcomicporno-v1.6.65.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.topcomicporno-v1.6.66.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.topcomicporno-v1.6.66.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.topcomicporno.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106065",
-        "versionName": "1.6.65",
+        "versionCode": "106066",
+        "versionName": "1.6.66",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -24845,13 +24866,13 @@
         "name": "TopComicPorno.net",
         "packageName": "eu.kanade.tachiyomi.extension.es.topcomicpornonet",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.topcomicpornonet-v1.6.65.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.topcomicpornonet-v1.6.65.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-es.topcomicpornonet-v1.6.66.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-es.topcomicpornonet-v1.6.66.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.es.topcomicpornonet.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106065",
-        "versionName": "1.6.65",
+        "versionCode": "106066",
+        "versionName": "1.6.66",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -25250,13 +25271,13 @@
         "name": "Blossom Scans",
         "packageName": "eu.kanade.tachiyomi.extension.fr.blossomscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.blossomscans-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.blossomscans-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.blossomscans-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.blossomscans-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.blossomscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -25712,13 +25733,13 @@
         "name": "Lelscan-VF",
         "packageName": "eu.kanade.tachiyomi.extension.fr.lelscanvf",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.lelscanvf-v1.6.1.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.lelscanvf-v1.6.1.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.lelscanvf-v1.6.2.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.lelscanvf-v1.6.2.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.lelscanvf.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -25982,6 +26003,48 @@
         ]
       },
       {
+        "name": "Nebula Scans",
+        "packageName": "eu.kanade.tachiyomi.extension.fr.nebulascans",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.nebulascans-v1.6.0.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.nebulascans-v1.6.0.jar",
+          "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.nebulascans.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106000",
+        "versionName": "1.6.0",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "8514406283382264835",
+            "name": "Nebula Scans",
+            "language": "fr",
+            "baseUrl": "https://www.nebula-scans.kdns.fr"
+          }
+        ]
+      },
+      {
+        "name": "Noble Scans",
+        "packageName": "eu.kanade.tachiyomi.extension.fr.noblescans",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.noblescans-v1.6.1.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.noblescans-v1.6.1.jar",
+          "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.noblescans.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106001",
+        "versionName": "1.6.1",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "1554801063048923990",
+            "name": "Noble Scans",
+            "language": "fr",
+            "baseUrl": "https://noble-scans.com"
+          }
+        ]
+      },
+      {
         "name": "Only Yaoi Scan Trad",
         "packageName": "eu.kanade.tachiyomi.extension.fr.onlyyaoiscantrad",
         "resources": {
@@ -26153,13 +26216,13 @@
         "name": "Scan-Manga",
         "packageName": "eu.kanade.tachiyomi.extension.fr.scanmanga",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.scanmanga-v1.6.5.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.scanmanga-v1.6.5.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.scanmanga-v1.6.6.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.scanmanga-v1.6.6.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.scanmanga.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106005",
-        "versionName": "1.6.5",
+        "versionCode": "106006",
+        "versionName": "1.6.6",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26279,13 +26342,13 @@
         "name": "Solaris Scans",
         "packageName": "eu.kanade.tachiyomi.extension.fr.solarisscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.solarisscans-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.solarisscans-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-fr.solarisscans-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-fr.solarisscans-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.fr.solarisscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26594,13 +26657,13 @@
         "name": "Bacami",
         "packageName": "eu.kanade.tachiyomi.extension.id.bacami",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.bacami-v1.6.2.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.bacami-v1.6.2.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.bacami-v1.6.3.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.bacami-v1.6.3.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.bacami.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106002",
-        "versionName": "1.6.2",
+        "versionCode": "106003",
+        "versionName": "1.6.3",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26636,13 +26699,13 @@
         "name": "CGBUM",
         "packageName": "eu.kanade.tachiyomi.extension.id.cgbum",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.cgbum-v1.6.2.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.cgbum-v1.6.2.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.cgbum-v1.6.3.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.cgbum-v1.6.3.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.cgbum.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106002",
-        "versionName": "1.6.2",
+        "versionCode": "106003",
+        "versionName": "1.6.3",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26678,13 +26741,13 @@
         "name": "CosmicScans",
         "packageName": "eu.kanade.tachiyomi.extension.id.cosmicscansid",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.cosmicscansid-v1.6.4.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.cosmicscansid-v1.6.4.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.cosmicscansid-v1.6.5.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.cosmicscansid-v1.6.5.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.cosmicscansid.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106004",
-        "versionName": "1.6.4",
+        "versionCode": "106005",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26846,13 +26909,13 @@
         "name": "Holotoon",
         "packageName": "eu.kanade.tachiyomi.extension.id.holotoon",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.holotoon-v1.6.4.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.holotoon-v1.6.4.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.holotoon-v1.6.5.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.holotoon-v1.6.5.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.holotoon.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106004",
-        "versionName": "1.6.4",
+        "versionCode": "106005",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -26993,20 +27056,20 @@
         "name": "Kiryuu",
         "packageName": "eu.kanade.tachiyomi.extension.id.kiryuu",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.kiryuu-v1.6.61.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.kiryuu-v1.6.61.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.kiryuu-v1.6.62.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.kiryuu-v1.6.62.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.kiryuu.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106061",
-        "versionName": "1.6.61",
+        "versionCode": "106062",
+        "versionName": "1.6.62",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "3639673976007021338",
             "name": "Kiryuu",
             "language": "id",
-            "baseUrl": "https://v7.kiryuu.to"
+            "baseUrl": "https://v8.kiryuu.to"
           }
         ]
       },
@@ -27665,13 +27728,13 @@
         "name": "Manhwa Indo",
         "packageName": "eu.kanade.tachiyomi.extension.id.manhwaindo",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.manhwaindo-v1.6.14.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.manhwaindo-v1.6.14.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.manhwaindo-v1.6.15.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.manhwaindo-v1.6.15.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.manhwaindo.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106014",
-        "versionName": "1.6.14",
+        "versionCode": "106015",
+        "versionName": "1.6.15",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -27707,13 +27770,13 @@
         "name": "ManhwaLand.mom",
         "packageName": "eu.kanade.tachiyomi.extension.id.manhwalandmom",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.manhwalandmom-v1.6.13.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.manhwalandmom-v1.6.13.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.manhwalandmom-v1.6.14.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.manhwalandmom-v1.6.14.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.manhwalandmom.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106013",
-        "versionName": "1.6.13",
+        "versionCode": "106014",
+        "versionName": "1.6.14",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -27749,20 +27812,20 @@
         "name": "MG Komik",
         "packageName": "eu.kanade.tachiyomi.extension.id.mgkomik",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.mgkomik-v1.6.81.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.mgkomik-v1.6.81.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-id.mgkomik-v1.6.82.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-id.mgkomik-v1.6.82.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.id.mgkomik.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106081",
-        "versionName": "1.6.81",
+        "versionCode": "106082",
+        "versionName": "1.6.82",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
             "id": "385263422541320229",
             "name": "MG Komik",
             "language": "id",
-            "baseUrl": "https://web1.mgkomik.cc"
+            "baseUrl": "https://one.mgkomik.to"
           }
         ]
       },
@@ -31829,13 +31892,13 @@
         "name": "SpoilerPlus",
         "packageName": "eu.kanade.tachiyomi.extension.ja.spoilerplus",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ja.spoilerplus-v1.6.0.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ja.spoilerplus-v1.6.0.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ja.spoilerplus-v1.6.1.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ja.spoilerplus-v1.6.1.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ja.spoilerplus.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106000",
-        "versionName": "1.6.0",
+        "versionCode": "106001",
+        "versionName": "1.6.1",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -32423,13 +32486,13 @@
         "name": "Naver Comic",
         "packageName": "eu.kanade.tachiyomi.extension.ko.navercomic",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ko.navercomic-v1.6.2.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ko.navercomic-v1.6.2.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ko.navercomic-v1.6.3.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ko.navercomic-v1.6.3.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ko.navercomic.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106002",
-        "versionName": "1.6.2",
+        "versionCode": "106003",
+        "versionName": "1.6.3",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -32972,13 +33035,13 @@
         "name": "Blitz Toons",
         "packageName": "eu.kanade.tachiyomi.extension.pt.blitztoons",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-pt.blitztoons-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-pt.blitztoons-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-pt.blitztoons-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-pt.blitztoons-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.pt.blitztoons.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -35786,13 +35849,13 @@
         "name": "Nude-Moon",
         "packageName": "eu.kanade.tachiyomi.extension.ru.nudemoon",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ru.nudemoon-v1.6.33.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ru.nudemoon-v1.6.33.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-ru.nudemoon-v1.6.34.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-ru.nudemoon-v1.6.34.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.ru.nudemoon.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106033",
-        "versionName": "1.6.33",
+        "versionCode": "106034",
+        "versionName": "1.6.34",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -36682,6 +36745,27 @@
             "name": "Mangastep",
             "language": "th",
             "baseUrl": "https://mangastep.com"
+          }
+        ]
+      },
+      {
+        "name": "MangaSuper",
+        "packageName": "eu.kanade.tachiyomi.extension.th.mangasuper",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-th.mangasuper-v1.6.65.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-th.mangasuper-v1.6.65.jar",
+          "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.th.mangasuper.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106065",
+        "versionName": "1.6.65",
+        "contentWarning": "CONTENT_WARNING_MIXED",
+        "sources": [
+          {
+            "id": "7112244214971016458",
+            "name": "MangaSuper",
+            "language": "th",
+            "baseUrl": "https://mangasuper.com"
           }
         ]
       },
@@ -37676,13 +37760,13 @@
         "name": "Hattori Scans",
         "packageName": "eu.kanade.tachiyomi.extension.tr.hattoriscans",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-tr.hattoriscans-v1.6.5.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-tr.hattoriscans-v1.6.5.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-tr.hattoriscans-v1.6.6.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-tr.hattoriscans-v1.6.6.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.tr.hattoriscans.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106005",
-        "versionName": "1.6.5",
+        "versionCode": "106006",
+        "versionName": "1.6.6",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -39209,13 +39293,13 @@
         "name": "WebtoonOku",
         "packageName": "eu.kanade.tachiyomi.extension.tr.webtoonoku",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-tr.webtoonoku-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-tr.webtoonoku-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-tr.webtoonoku-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-tr.webtoonoku-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.tr.webtoonoku.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -39734,13 +39818,13 @@
         "name": "Goc Truyen Tranh Vui",
         "packageName": "eu.kanade.tachiyomi.extension.vi.goctruyentranhvui",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-vi.goctruyentranhvui-v1.6.21.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-vi.goctruyentranhvui-v1.6.21.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-vi.goctruyentranhvui-v1.6.22.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-vi.goctruyentranhvui-v1.6.22.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.vi.goctruyentranhvui.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106021",
-        "versionName": "1.6.21",
+        "versionCode": "106022",
+        "versionName": "1.6.22",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -40112,13 +40196,13 @@
         "name": "LXManga",
         "packageName": "eu.kanade.tachiyomi.extension.vi.lxhentai",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-vi.lxhentai-v1.6.46.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-vi.lxhentai-v1.6.46.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-vi.lxhentai-v1.6.47.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-vi.lxhentai-v1.6.47.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.vi.lxhentai.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106046",
-        "versionName": "1.6.46",
+        "versionCode": "106047",
+        "versionName": "1.6.47",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -41615,13 +41699,13 @@
         "name": "Dongman Manhua",
         "packageName": "eu.kanade.tachiyomi.extension.zh.dongmanmanhua",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.dongmanmanhua-v1.6.1.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.dongmanmanhua-v1.6.1.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.dongmanmanhua-v1.6.2.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.dongmanmanhua-v1.6.2.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.zh.dongmanmanhua.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106001",
-        "versionName": "1.6.1",
+        "versionCode": "106002",
+        "versionName": "1.6.2",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -42308,13 +42392,13 @@
         "name": "Manwa",
         "packageName": "eu.kanade.tachiyomi.extension.zh.manwa",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.manwa-v1.6.3.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.manwa-v1.6.3.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.manwa-v1.6.4.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.manwa-v1.6.4.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.zh.manwa.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106003",
-        "versionName": "1.6.3",
+        "versionCode": "106004",
+        "versionName": "1.6.4",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
@@ -42896,13 +42980,13 @@
         "name": "Xipi Manhua",
         "packageName": "eu.kanade.tachiyomi.extension.zh.xipimanhua",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.xipimanhua-v1.6.4.apk",
-          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.xipimanhua-v1.6.4.jar",
+          "apkUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/apk/tachiyomi-zh.xipimanhua-v1.6.5.apk",
+          "jarUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/jar/tachiyomi-zh.xipimanhua-v1.6.5.jar",
           "iconUrl": "https://raw.githubusercontent.com/Clouddark75/extensions-source/repo3/icon/eu.kanade.tachiyomi.extension.zh.xipimanhua.png"
         },
         "extensionLib": "1.6",
-        "versionCode": "106004",
-        "versionName": "1.6.4",
+        "versionCode": "106005",
+        "versionName": "1.6.5",
         "contentWarning": "CONTENT_WARNING_MIXED",
         "sources": [
           {
