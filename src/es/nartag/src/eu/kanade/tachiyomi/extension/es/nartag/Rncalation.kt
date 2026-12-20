@@ -195,7 +195,19 @@ abstract class Rncalation :
         }
         return document.select("img.page-img, .page-wrap img").mapIndexed { index, element ->
             val imageUrl = element.absUrl("data-src").ifEmpty { element.absUrl("src") }
-            Page(index, imageUrl = imageUrl)
+            Page(index, imageUrl = removeJetpackProxy(imageUrl))
+        }
+    }
+
+    private fun removeJetpackProxy(imageUrl: String): String {
+        val url = imageUrl.toHttpUrlOrNull() ?: return imageUrl
+        if (!url.host.matches(Regex("i[0-3]\\.wp\\.com"))) return imageUrl
+
+        val originalUrl = url.encodedPath.removePrefix("/")
+        return if (originalUrl.startsWith("http://") || originalUrl.startsWith("https://")) {
+            originalUrl
+        } else {
+            imageUrl
         }
     }
 
