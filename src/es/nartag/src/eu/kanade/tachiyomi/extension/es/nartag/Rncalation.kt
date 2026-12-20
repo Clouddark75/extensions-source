@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.nartag
 
 import eu.kanade.tachiyomi.network.GET
@@ -239,7 +240,19 @@ class Rncalation : HttpSource() {
         val document = response.asJsoup()
         return document.select("img.page-img, .page-wrap img").mapIndexed { index, element ->
             val imageUrl = element.attr("abs:data-src").ifEmpty { element.attr("abs:src") }
-            Page(index, imageUrl = imageUrl)
+            Page(index, imageUrl = removeJetpackProxy(imageUrl))
+        }
+    }
+
+    private fun removeJetpackProxy(imageUrl: String): String {
+        val url = imageUrl.toHttpUrlOrNull() ?: return imageUrl
+        if (!url.host.matches(Regex("i[0-3]\\.wp\\.com"))) return imageUrl
+
+        val originalUrl = url.encodedPath.removePrefix("/")
+        return if (originalUrl.startsWith("http://") || originalUrl.startsWith("https://")) {
+            originalUrl
+        } else {
+            imageUrl
         }
     }
 
