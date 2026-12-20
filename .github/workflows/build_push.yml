@@ -11,7 +11,7 @@ on:
         options:
           - updated
           - all
-          - aedex
+          - mangacrab
 
 permissions:
   contents: write
@@ -28,7 +28,7 @@ env:
 jobs:
   prepare:
     name: Prepare job
-    if: ${{ inputs.build_mode != 'aedex' }}
+    if: ${{ inputs.build_mode != 'mangacrab' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -113,7 +113,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    if: ${{ inputs.build_mode != 'aedex' && toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
+    if: ${{ inputs.build_mode != 'mangacrab' && toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
 
     strategy:
       fail-fast: false
@@ -218,9 +218,9 @@ jobs:
         if: always()
         run: rm -f signingkey.jks
 
-  build-aedex:
-    name: Build Aedex only
-    if: ${{ inputs.build_mode == 'aedex' }}
+  build-mangacrab:
+    name: Build mangacrab only
+    if: ${{ inputs.build_mode == 'mangacrab' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -246,45 +246,45 @@ jobs:
         run: |
           echo "${{ secrets.SIGNING_KEY }}" | base64 -d > signingkey.jks
 
-      - name: Build Aedex APK and JAR
+      - name: Build mangacrab APK and JAR
         env:
           ALIAS: ${{ secrets.ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "========================================"
-          echo "Building Aedex only"
+          echo "Building mangacrab only"
           echo "========================================"
 
           ./gradlew \
-            :src:es:aedex:assembleRelease \
-            :src:es:aedex:createReleaseExtensionJar
+            :src:es:mangacrab:assembleRelease \
+            :src:es:mangacrab:createReleaseExtensionJar
 
       - name: Verify generated files
         run: |
           echo "========================================"
-          echo "Aedex APK"
+          echo "mangacrab APK"
           echo "========================================"
 
-          find src/es/aedex/build/outputs/apk/release \
+          find src/es/mangacrab/build/outputs/apk/release \
             -name "*.apk" -print
 
           echo "========================================"
-          echo "Aedex JAR"
+          echo "mangacrab JAR"
           echo "========================================"
 
-          find src/es/aedex/build/outputs/jar/release \
+          find src/es/mangacrab/build/outputs/jar/release \
             -name "*.jar" -print
 
-      - name: Upload Aedex artifacts
+      - name: Upload mangacrab artifacts
         if: github.repository == 'Clouddark75/extensions-source'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: aedex-only
+          name: mangacrab-only
           path: |
-            src/es/aedex/build/outputs/apk/release/*.apk
-            src/es/aedex/build/outputs/jar/release/*.jar
-            src/es/aedex/build/keiyoushi-source-info.json
+            src/es/mangacrab/build/outputs/apk/release/*.apk
+            src/es/mangacrab/build/outputs/jar/release/*.jar
+            src/es/mangacrab/build/keiyoushi-source-info.json
           if-no-files-found: warn
           retention-days: 3
 
@@ -300,7 +300,7 @@ jobs:
 
     if: >-
       always() &&
-      inputs.build_mode != 'aedex' &&
+      inputs.build_mode != 'mangacrab' &&
       github.repository == 'Clouddark75/extensions-source' &&
       needs.prepare.result == 'success' &&
       needs.build.result != 'failure' &&
