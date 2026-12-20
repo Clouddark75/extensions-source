@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.mangacrab
 
 import androidx.preference.PreferenceScreen
@@ -14,13 +15,14 @@ import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
-import keiyoushi.utils.asJsoup
 import keiyoushi.utils.firstInstanceOrNull
 import keiyoushi.utils.getPreferencesLazy
 import keiyoushi.utils.long
 import keiyoushi.utils.parseAs
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import okhttp3.Headers
 import okhttp3.HttpUrl
@@ -41,39 +43,85 @@ abstract class MangaCrab :
 
     private val apiUrl get() = "$baseUrl/api/mv"
 
-    private val mvClientMutex = Mutex()
+    private val mvTokenMutex = Mutex()
 
     @Volatile
-    private var scannedMvClient: String? = null
+    private var cachedMvToken: CachedMvToken? = null
 
-    private suspend fun apiGet(url: HttpUrl): Response {
-        val mvClient = preferences.getString(PREF_MV_CLIENT, null) ?: fetchMvClient(null)
-        return try {
-            client.get(url, apiHeaders(mvClient), Fetch.XHR)
-        } catch (e: HttpException) {
-            if (e.code != 403 || mvClient == scannedMvClient) throw e
-            val freshMvClient = fetchMvClient(mvClient)
-            if (freshMvClient == mvClient) throw e
-            client.get(url, apiHeaders(freshMvClient), Fetch.XHR)
-        }
-    }
+    private data class CachedMvToken(
+        val value: String,
+        val renewAt: Long,
+        val expiresAt: Long,
+    )
 
-    private fun apiHeaders(mvClient: String): Headers = headersBuilder()
-        .set(mvClient.substringBefore(':'), mvClient.substringAfter(':'))
+    @Serializable
+    private data class MvTokenDto(
+        val token: String,
+        @SerialName("expires_in")
+        val expiresIn: Long,
+    )
+
+    private fun mvClientHeaders(): Headers = headersBuilder()
+        .set(MV_CLIENT_HEADER, MV_CLIENT_VALUE)
         .build()
 
-    private suspend fun fetchMvClient(stale: String?): String = mvClientMutex.withLock {
-        preferences.getString(PREF_MV_CLIENT, null)?.takeIf { it != stale }?.let { return it }
-        val mvClient = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
-            .select("link[rel=modulepreload]")
-            .firstNotNullOfOrNull { chunk ->
-                val script = client.get(chunk.absUrl("href"), Fetch.SCRIPT).body.string()
-                MV_CLIENT_REGEX.find(script)?.let { "${it.groupValues[1]}:${it.groupValues[2]}" }
+    private fun apiHeaders(token: String): Headers = headersBuilder()
+        .set(MV_CLIENT_HEADER, MV_CLIENT_VALUE)
+        .set(MV_TOKEN_HEADER, token)
+        .build()
+
+    private suspend fun getMvToken(staleToken: String? = null): String = mvTokenMutex.withLock {
+        val now = System.currentTimeMillis()
+        val cached = cachedMvToken
+
+        if (cached != null) {
+            if (
+                staleToken != null &&
+                cached.value != staleToken &&
+                now < cached.expiresAt
+            ) {
+                return@withLock cached.value
             }
-            ?: throw Exception("No se encontró el cliente de la API")
-        scannedMvClient = mvClient
-        preferences.edit().putString(PREF_MV_CLIENT, mvClient).apply()
-        mvClient
+
+            if (staleToken == null && now < cached.renewAt) {
+                return@withLock cached.value
+            }
+        }
+
+        val dto = client.get(
+            "$apiUrl/token".toHttpUrl(),
+            mvClientHeaders(),
+            Fetch.XHR,
+        ).parseAs<MvTokenDto>()
+
+        if (dto.token.isBlank() || dto.expiresIn <= 0L) {
+            throw Exception("Respuesta de autenticación inválida")
+        }
+
+        val expiresInMillis = dto.expiresIn * 1000L
+        val refreshedAt = System.currentTimeMillis()
+
+        cachedMvToken = CachedMvToken(
+            value = dto.token,
+            renewAt = refreshedAt + expiresInMillis / 2,
+            expiresAt = refreshedAt + expiresInMillis,
+        )
+
+        dto.token
+    }
+
+    private suspend fun apiGet(url: HttpUrl): Response {
+        val token = getMvToken()
+
+        return try {
+            client.get(url, apiHeaders(token), Fetch.XHR)
+        } catch (e: HttpException) {
+            if (e.code != 403) throw e
+
+            val freshToken = getMvToken(staleToken = token)
+
+            client.get(url, apiHeaders(freshToken), Fetch.XHR)
+        }
     }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage = getMangas(page, feed = "discover")
@@ -228,9 +276,13 @@ abstract class MangaCrab :
     private companion object {
         const val PER_PAGE = 24
         const val CHAPTERS_PER_PAGE = 5000
-        const val PREF_MV_CLIENT = "pref_mv_header"
-        val MV_CLIENT_REGEX = Regex("""return\s*\{\s*["'`]([A-Za-z0-9-]+)["'`]\s*:\s*[`"']([A-Za-z0-9_-]+)[`"']\s*\}\s*\}\s*function""")
+
+        const val MV_CLIENT_HEADER = "qj7skjucjy-efgm"
+        const val MV_CLIENT_VALUE = "jGeftU5FeZDPUSP"
+        const val MV_TOKEN_HEADER = "x-mv-token"
+
         const val PREF_SHOW_LOCKED = "pref_show_locked"
+
         val UNLOCK_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.ROOT)
     }
 }
