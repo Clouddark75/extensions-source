@@ -9,9 +9,9 @@ name: CI
         type: choice
         default: updated
         options:
+          - single
           - updated
           - all
-          - single
 
       extension:
         description: "Extension ID for single build (e.g. es.mangago)"
@@ -192,11 +192,35 @@ jobs:
           printf '%s\n' "${TASKS[@]}"
 
           echo "========================================"
+          echo "Running Gradle with complete diagnostic output"
+          echo "========================================"
 
-          ./gradlew "${TASKS[@]}"
+          set +e
+          ./gradlew "${TASKS[@]}" \
+            --console=plain \
+            --full-stacktrace \
+            --info 2>&1 | tee build.log
+
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          echo "========================================"
+          echo "Gradle exit code: $BUILD_STATUS"
+          echo "========================================"
+
+          exit "$BUILD_STATUS"
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-logs-${{ matrix.chunk.number }}
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Upload APK artifacts
-        if: github.repository == 'Clouddark75/extensions-source'
+        if: success() && github.repository == 'Clouddark75/extensions-source'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ inputs.build_mode == 'single' && format('single-extension-{0}', inputs.extension) || format('individual-apks-{0}', matrix.chunk.number) }}
