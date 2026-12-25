@@ -427,15 +427,16 @@ abstract class IkigaiMangas :
             if (chapters.isEmpty()) break
 
             chapterList.addAll(chapters)
+              chapterList.addAll(chapters)
             page++
-            } while (
-                document.selectFirst(
-                    "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
-                ) != null
-            )
+        } while (
+            document.selectFirst(
+                "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
+            ) != null
+        )
 
-            chapterList.toList()
-        }
+        chapterList.toList()
+    }
 
     private fun chapterListRequest(slug: String, page: Int): Request {
         val url = "$baseUrl/series/$slug/".toHttpUrl()
@@ -517,14 +518,11 @@ abstract class IkigaiMangas :
         return GET(page.imageUrl!!, imageHeaders)
     }
 
-    override fun imageUrlParse(response: Response): String =
-        throw UnsupportedOperationException()
+    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
-    override fun chapterListRequest(manga: SManga): Request =
-        throw UnsupportedOperationException()
+    override fun chapterListRequest(manga: SManga): Request = throw UnsupportedOperationException()
 
-    override fun chapterListParse(response: Response): List<SChapter> =
-        throw UnsupportedOperationException()
+    override fun chapterListParse(response: Response): List<SChapter> = throw UnsupportedOperationException()
 
     override fun getFilterList() = FilterList(
         ContentFilter(),
@@ -554,8 +552,7 @@ abstract class IkigaiMangas :
         }
     }
 
-    private fun SharedPreferences.fetchDomainPref() =
-        getBoolean(FETCH_DOMAIN_PREF, true)
+    private fun SharedPreferences.fetchDomainPref() = getBoolean(FETCH_DOMAIN_PREF, true)
 
     private var SharedPreferences.showNsfwPref: Boolean
         get() = getBoolean(SHOW_NSFW_PREF, false)
@@ -662,11 +659,9 @@ abstract class IkigaiMangas :
         webView.evaluateJavascript(script, null)
     }
 
-    private fun Headers.Builder.enableNsfw(flag: Boolean) =
-        this.set(ENABLE_NSFW_HEADER, flag.toString())
+    private fun Headers.Builder.enableNsfw(flag: Boolean) = this.set(ENABLE_NSFW_HEADER, flag.toString())
 
-    private fun Request.Builder.enableNsfw(flag: Boolean) =
-        this.header(ENABLE_NSFW_HEADER, flag.toString())
+    private fun Request.Builder.enableNsfw(flag: Boolean) = this.header(ENABLE_NSFW_HEADER, flag.toString())
 
     companion object {
         private const val SHOW_NSFW_PREF = "pref_show_nsfw"
