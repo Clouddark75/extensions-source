@@ -276,10 +276,9 @@ abstract class IkigaiMangas :
         )
     }
 
-    private fun String.toSearchTerm(): String =
-        Normalizer.normalize(this, Normalizer.Form.NFD)
-            .replace(Regex("""\p{Mn}+"""), "")
-            .lowercase()
+    private fun String.toSearchTerm(): String = Normalizer.normalize(this, Normalizer.Form.NFD)
+        .replace(Regex("""\p{Mn}+"""), "")
+        .lowercase()
 
     override fun getMangaUrl(manga: SManga) = "$baseUrl/series/${manga.url}/"
 
