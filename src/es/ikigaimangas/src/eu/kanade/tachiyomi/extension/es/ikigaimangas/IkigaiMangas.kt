@@ -436,7 +436,7 @@ abstract class IkigaiMangas :
 
         chapterList.toList()
     }
-    
+
     private fun chapterListRequest(slug: String, page: Int): Request {
         val url = "$baseUrl/series/$slug/".toHttpUrl()
             .newBuilder()
