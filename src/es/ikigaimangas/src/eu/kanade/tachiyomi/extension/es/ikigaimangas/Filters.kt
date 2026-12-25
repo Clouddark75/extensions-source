@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.ikigaimangas
 
 import eu.kanade.tachiyomi.source.model.Filter
@@ -7,6 +8,17 @@ class GenreFilter(title: String, genres: List<Genre>) : Filter.Group<Genre>(titl
 
 class Status(title: String, val id: Long) : Filter.CheckBox(title)
 class StatusFilter(title: String, statuses: List<Status>) : Filter.Group<Status>(title, statuses)
+
+class ContentFilter : Filter.Select<String>(
+    "Contenido",
+    arrayOf("Todos", "Seguro", "+18"),
+) {
+    fun matches(isMature: Boolean): Boolean = when (state) {
+        1 -> !isMature
+        2 -> isMature
+        else -> true
+    }
+}
 
 class SortByFilter(title: String, private val sortProperties: List<SortProperty>) :
     Filter.Sort(
@@ -47,8 +59,10 @@ fun getGenreFilters(): List<Genre> = listOf(
     Genre("Artes Marciales", 906397904169861123L),
     Genre("Aventura", 906397904061530115L),
     Genre("Boys Love", 906409351330037763L),
+    Genre("Chicas mágicas", 1233715017228288001L),
     Genre("Ciencia Ficción", 906409468787720195L),
     Genre("Comedia", 906398112851165187L),
+    Genre("Crimen", 1233713882551681027L),
     Genre("Demonios", 906397904115531779L),
     Genre("Deportes", 906410143226462211L),
     Genre("Doujinshi", 1187154685166452739L),
@@ -70,9 +84,12 @@ fun getGenreFilters(): List<Genre> = listOf(
     Genre("Magia", 906409459593347075L),
     Genre("Manga", 1187155307072782337L),
     Genre("Mecha", 906409472453410819L),
+    Genre("Medicina", 1233713874034589699L),
     Genre("Militar", 906409472509739011L),
     Genre("Misterio", 906409374254727171L),
+    Genre("Música", 1233713937858461699L),
     Genre("Omegaverse", 1182242409543827457L),
+    Genre("Oneshot", 1217401942832545793L),
     Genre("Psicológico", 906409351382073347L),
     Genre("Realidad Virtual", 906424676182294530L),
     Genre("Recuentos de la vida", 906409508165124099L),
@@ -86,8 +103,10 @@ fun getGenreFilters(): List<Genre> = listOf(
     Genre("Shounen Ai", 1187155082787848194L),
     Genre("Sistema", 906409408107216899L),
     Genre("Smut", 906409419999641603L),
+    Genre("Superhéroes", 1233713942560210947L),
     Genre("Supernatural", 906410027513937923L),
     Genre("Supervivencia", 906409454130921475L),
+    Genre("Thriller", 1228686020846092291L),
     Genre("Tragedia", 906409449984655363L),
     Genre("Transmigración", 906409378688663555L),
     Genre("Vida Escolar", 906409508232822787L),
