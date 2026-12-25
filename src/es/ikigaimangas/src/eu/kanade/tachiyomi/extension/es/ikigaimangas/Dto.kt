@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.HttpUrl
 
 @Serializable
 class QwikData(
@@ -39,7 +40,7 @@ class QwikData(
 
 @Serializable
 class QwikSeriesDto(
-    val name: String,
+    private val name: String,
     @SerialName("other_names") private val otherNames: List<String>? = null,
     private val slug: String,
     private val cover: String? = null,
@@ -49,11 +50,16 @@ class QwikSeriesDto(
     val titles: List<String>
         get() = listOf(name) + otherNames.orEmpty()
 
-    fun toSManga(imageCdnUrl: String) = SManga.create().apply {
+    fun toSManga(coverBaseUrl: HttpUrl) = SManga.create().apply {
         url = slug
         title = name
         thumbnail_url = cover?.let {
-            "${imageCdnUrl.trimEnd('/')}/${it.trimStart('/')}"
+            coverBaseUrl.resolve(it)?.toString()
         }
     }
 }
+
+class SeriesCatalogue(
+    val series: List<QwikSeriesDto>,
+    val coverBaseUrl: HttpUrl,
+)
