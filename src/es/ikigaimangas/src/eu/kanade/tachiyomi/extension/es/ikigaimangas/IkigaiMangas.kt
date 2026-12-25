@@ -313,7 +313,18 @@ abstract class IkigaiMangas :
         val series = client.newCall(
             POST(qfuncUrl.toString(), requestHeaders, body),
         ).execute().use { response ->
-            response.parseAs<QwikData>().parseAsList<QwikSeriesDto>()
+            val responseBody = response.body.string()
+
+            if (!response.isSuccessful || !responseBody.trimStart().startsWith("{")) {
+                throw Exception(
+                    "Error en petición Qwik: HTTP ${response.code}, " +
+                        "URL: ${response.request.url}, " +
+                        "Content-Type: ${response.header("Content-Type")}, " +
+                        "Respuesta: ${responseBody.take(500)}",
+                )
+            }
+
+            responseBody.parseAs<QwikData>().parseAsList<QwikSeriesDto>()
         }
 
         return SeriesCatalogue(series, coverBaseUrl).also {
