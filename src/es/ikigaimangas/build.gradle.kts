@@ -13,7 +13,7 @@ keiyoushi {
     source {
         lang = "es"
         baseUrl {
-            custom("https://visorikigai.gettocaboca.com")
+            custom("https://visualikigai.cmpunjabrashancard.pk")
         }
         versionId = 2
     }
