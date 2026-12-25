@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.ikigaimangas
 
 import eu.kanade.tachiyomi.source.model.SManga
@@ -8,71 +9,51 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
 class QwikData(
     @SerialName("_objs") val objects: List<JsonElement>,
 ) {
-    inline fun <reified T> parseAsList(): List<T> {
-        val arr = objects
-        val results = mutableListOf<T>()
-        var i = 0
-
-        while (i < arr.size) {
-            var mapIndex = i
-            while (mapIndex < arr.size && arr[mapIndex] !is JsonObject) {
-                mapIndex++
-            }
-            if (mapIndex >= arr.size) break
-
-            val map = arr[mapIndex].jsonObject
-
-            val objContent = buildMap {
-                for ((key, jsonIndex) in map) {
-                    val ref = jsonIndex.jsonPrimitive.content
-
-                    val index = try {
-                        ref.toInt(radix = 36)
-                    } catch (_: Exception) {
-                        throw Exception("Invalid base36 index: $ref")
-                    }
-
-                    val rawValue = arr.getOrNull(index)
-
-                    put(key, unwrapJson(rawValue))
-                }
-            }
-
-            results.add(JsonObject(objContent).parseAs<T>())
-
-            i = mapIndex + 1
+    inline fun <reified T> parseAsList(): List<T> = objects
+        .filterIsInstance<JsonObject>()
+        .map { entry ->
+            JsonObject(entry.mapValues { resolve(it.value) }).parseAs<T>()
         }
 
-        return results
-    }
+    // References are base-36 indexes into _objs.
+    fun resolve(reference: JsonElement): JsonElement {
+        val index = try {
+            reference.jsonPrimitive.content.toInt(radix = 36)
+        } catch (_: Exception) {
+            return reference
+        }
 
-    fun unwrapJson(el: JsonElement?): JsonElement = when (el) {
-        is JsonPrimitive -> el
-        is JsonObject -> el
-        is JsonArray -> JsonArray(el.map { unwrapJson(it) })
-        else -> JsonNull
+        return when (val value = objects.getOrNull(index)) {
+            null -> JsonNull
+            is JsonArray -> JsonArray(value.map(::resolve))
+            else -> value
+        }
     }
 }
 
 @Serializable
 class QwikSeriesDto(
     val name: String,
+    @SerialName("other_names") private val otherNames: List<String>? = null,
     private val slug: String,
     private val cover: String? = null,
     val type: String? = null,
     @SerialName("is_mature") val isMature: Boolean = false,
 ) {
+    val titles: List<String>
+        get() = listOf(name) + otherNames.orEmpty()
+
     fun toSManga(imageCdnUrl: String) = SManga.create().apply {
         url = slug
         title = name
-        thumbnail_url = cover?.let { "$imageCdnUrl/$it" }
+        thumbnail_url = cover?.let {
+            "${imageCdnUrl.trimEnd('/')}/${it.trimStart('/')}"
+        }
     }
 }
