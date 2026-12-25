@@ -7,11 +7,11 @@ name: CI
         description: "Choose which extensions to compile"
         required: true
         type: choice
-        default: updated
+        default: single
         options:
-          - single
           - updated
           - all
+          - single
 
       extension:
         description: "Extension ID for single build (e.g. es.mangago)"
