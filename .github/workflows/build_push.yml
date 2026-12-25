@@ -1,311 +1,313 @@
 name: CI
 
-on:
-workflow_dispatch:
-inputs:
-build_mode:
-description: "Choose which extensions to compile"
-required: true
-type: choice
-default: updated
-options:
-- updated
-- all
-- single
+"on":
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "Choose which extensions to compile"
+        required: true
+        type: choice
+        default: updated
+        options:
+          - updated
+          - all
+          - single
 
-  extension:
-    description: "Extension ID for single build (e.g. es.mangago)"
-    required: false
-    type: string
-    default: ""
+      extension:
+        description: "Extension ID for single build (e.g. es.mangago)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
-contents: write
+  contents: write
 
 concurrency:
-group: ${{ github.workflow }}-${{ github.ref_name }}
-cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
 
 env:
-CI_CHUNK_SIZE: 80
-IS_PR_CHECK: false
+  CI_CHUNK_SIZE: 80
+  IS_PR_CHECK: false
 
 jobs:
-prepare:
-name: Prepare job
-runs-on: ubuntu-latest
-timeout-minutes: 10
+  prepare:
+    name: Prepare job
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
-outputs:
-  matrix: ${{ steps.generate-matrices.outputs.matrix }}
-  delete: ${{ steps.generate-matrices.outputs.delete }}
+    outputs:
+      matrix: ${{ steps.generate-matrices.outputs.matrix }}
+      delete: ${{ steps.generate-matrices.outputs.delete }}
 
-steps:
-  - name: Checkout selected branch
-    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    with:
-      ref: ${{ github.ref_name }}
-      fetch-depth: 0
-      persist-credentials: false
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
 
-  - name: Get last successful CI commit
-    if: inputs.build_mode == 'updated'
-    uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
-    with:
-      fallback-sha: 4b825dc642cb6eb9a060e54bf8d69288fbee4904 # empty tree
+      - name: Get last successful CI commit
+        if: inputs.build_mode == 'updated'
+        uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
+        with:
+          fallback-sha: 4b825dc642cb6eb9a060e54bf8d69288fbee4904 # empty tree
 
-  - name: Select build reference
-    if: inputs.build_mode != 'single'
-    run: |
-      if [ "${{ inputs.build_mode }}" = "all" ]; then
-        echo "BUILD_REF=4b825dc642cb6eb9a060e54bf8d69288fbee4904" >> "$GITHUB_ENV"
+      - name: Select build reference
+        if: inputs.build_mode != 'single'
+        shell: bash
+        run: |
+          if [ "${{ inputs.build_mode }}" = "all" ]; then
+            echo "BUILD_REF=4b825dc642cb6eb9a060e54bf8d69288fbee4904" >> "$GITHUB_ENV"
 
-        echo "========================================"
-        echo "Build mode: ALL"
-        echo "Build reference: empty tree"
-        echo "========================================"
-      else
-        echo "BUILD_REF=$NX_BASE" >> "$GITHUB_ENV"
+            echo "========================================"
+            echo "Build mode: ALL"
+            echo "Build reference: empty tree"
+            echo "========================================"
+          else
+            echo "BUILD_REF=$NX_BASE" >> "$GITHUB_ENV"
 
-        echo "========================================"
-        echo "Build mode: UPDATED"
-        echo "Build reference: $NX_BASE"
-        echo "========================================"
-      fi
+            echo "========================================"
+            echo "Build mode: UPDATED"
+            echo "Build reference: $NX_BASE"
+            echo "========================================"
+          fi
 
-  - id: generate-matrices
-    name: Create output matrices
-    env:
-      SINGLE_EXTENSION: ${{ inputs.extension }}
-      BUILD_MODE: ${{ inputs.build_mode }}
-    run: |
-      echo "========================================"
-      echo "Generating build matrix"
-      echo "========================================"
-      echo "Branch: ${{ github.ref_name }}"
-      echo "Build mode: $BUILD_MODE"
+      - id: generate-matrices
+        name: Create output matrices
+        shell: bash
+        env:
+          SINGLE_EXTENSION: ${{ inputs.extension }}
+          BUILD_MODE: ${{ inputs.build_mode }}
+        run: |
+          echo "========================================"
+          echo "Generating build matrix"
+          echo "========================================"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Build mode: $BUILD_MODE"
 
-      if [ "$BUILD_MODE" = "single" ]; then
-        echo "Extension: $SINGLE_EXTENSION"
+          if [ "$BUILD_MODE" = "single" ]; then
+            echo "Extension: $SINGLE_EXTENSION"
 
-        # Validate extension ID.
-        if [[ ! "$SINGLE_EXTENSION" =~ ^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$ ]]; then
-          echo "::error::Invalid extension ID. Use format: es.mangago"
-          exit 1
-        fi
+            if [[ ! "$SINGLE_EXTENSION" =~ ^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$ ]]; then
+              echo "::error::Invalid extension ID. Expected format: es.mangago"
+              exit 1
+            fi
 
-        # Convert extension ID to its source directory.
-        EXTENSION_DIR="src/${SINGLE_EXTENSION//./\/}"
+            EXTENSION_DIR="src/${SINGLE_EXTENSION//./\/}"
 
-        if [ ! -f "$EXTENSION_DIR/build.gradle.kts" ]; then
-          echo "::error::Extension not found: $EXTENSION_DIR"
-          exit 1
-        fi
+            if [ ! -f "$EXTENSION_DIR/build.gradle.kts" ] && [ ! -f "$EXTENSION_DIR/build.gradle" ]; then
+              echo "::error::Extension not found: $EXTENSION_DIR"
+              exit 1
+            fi
 
-        # Convert extension ID to Gradle module path.
-        GRADLE_MODULE=":src:${SINGLE_EXTENSION//./:}"
+            GRADLE_MODULE=":src:${SINGLE_EXTENSION//./:}"
 
-        echo "Extension directory: $EXTENSION_DIR"
-        echo "Gradle module: $GRADLE_MODULE"
+            echo "Extension directory: $EXTENSION_DIR"
+            echo "Gradle module: $GRADLE_MODULE"
 
-        # Create a matrix containing only this extension.
-        MATRIX=$(python -c '
-      import json
-      import sys
+            MATRIX=$(python -c '
+          import json
+          import sys
 
-      print(json.dumps({
-          "chunk": [{
-              "number": 1,
-              "modules": [sys.argv[1]]
-          }]
-      }))
-      ' "$GRADLE_MODULE")
+          print(json.dumps({
+              "chunk": [
+                  {
+                      "number": 1,
+                      "modules": [sys.argv[1]]
+                  }
+              ]
+          }))
+          ' "$GRADLE_MODULE")
 
-        echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-        echo 'delete=[]' >> "$GITHUB_OUTPUT"
+            echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+            echo "delete=[]" >> "$GITHUB_OUTPUT"
 
-        echo "========================================"
-        echo "Single extension matrix generated"
-        echo "$MATRIX"
-        echo "========================================"
+          else
+            echo "Build reference: $BUILD_REF"
 
-      else
-        echo "Build reference: $BUILD_REF"
+            python ./.github/scripts/generate-build-matrices.py "$BUILD_REF"
+          fi
 
-        python ./.github/scripts/generate-build-matrices.py \
-          "$BUILD_REF"
-      fi
+          echo "========================================"
+          echo "Generated matrix:"
+          cat "$GITHUB_OUTPUT"
+          echo "========================================"
 
-build:
-name: Build extensions (${{ matrix.chunk.number }})
-needs: prepare
-runs-on: ubuntu-latest
-timeout-minutes: 30
+  build:
+    name: Build extensions (${{ matrix.chunk.number }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
-if: ${{ toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
+    if: ${{ toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
 
-strategy:
-  fail-fast: false
-  matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
 
-steps:
-  - name: Checkout selected branch
-    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    with:
-      ref: ${{ github.ref_name }}
-      persist-credentials: false
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
 
-  - name: Set up Java
-    uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
-    with:
-      java-version: 17
-      distribution: temurin
+      - name: Set up Java
+        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
+        with:
+          java-version: 17
+          distribution: temurin
 
-  - name: Set up Gradle
-    uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
-    with:
-      cache-read-only: ${{ matrix.chunk.number > 1 }}
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+        with:
+          cache-read-only: ${{ matrix.chunk.number > 1 }}
 
-  - name: Prepare signing key
-    run: |
-      echo "${{ secrets.SIGNING_KEY }}" | base64 -d > signingkey.jks
+      - name: Prepare signing key
+        shell: bash
+        run: |
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > signingkey.jks
 
-  - name: Build extensions (${{ matrix.chunk.number }})
-    env:
-      MODULES: ${{ join(matrix.chunk.modules, ' ') }}
-      ALIAS: ${{ secrets.ALIAS }}
-      KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-    run: |
-      echo "========================================"
-      echo "Building chunk ${{ matrix.chunk.number }}"
-      echo "========================================"
+      - name: Build extensions (${{ matrix.chunk.number }})
+        env:
+          MODULES: ${{ join(matrix.chunk.modules, ' ') }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          echo "========================================"
+          echo "Building chunk ${{ matrix.chunk.number }}"
+          echo "========================================"
 
-      TASKS=()
+          TASKS=()
 
-      for module in $MODULES; do
-        TASKS+=("${module}:assembleRelease")
-      done
+          for module in $MODULES; do
+            TASKS+=("${module}:assembleRelease")
+          done
 
-      echo "Gradle tasks:"
-      printf '%s\n' "${TASKS[@]}"
+          echo "Gradle tasks:"
+          printf '%s\n' "${TASKS[@]}"
 
-      echo "========================================"
+          echo "========================================"
 
-      ./gradlew "${TASKS[@]}"
+          ./gradlew "${TASKS[@]}"
 
-  - name: Upload APK artifacts
-    if: github.repository == 'Clouddark75/extensions-source'
-    uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-    with:
-      name: ${{ inputs.build_mode == 'single' && format('single-extension-{0}', inputs.extension) || format('individual-apks-{0}', matrix.chunk.number) }}
-      path: |
-        **/build/outputs/apk/release/*.apk
-        **/build/outputs/jar/release/*.jar
-        **/build/keiyoushi-source-info.json
-      retention-days: 1
+      - name: Upload APK artifacts
+        if: github.repository == 'Clouddark75/extensions-source'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ inputs.build_mode == 'single' && format('single-extension-{0}', inputs.extension) || format('individual-apks-{0}', matrix.chunk.number) }}
+          path: |
+            **/build/outputs/apk/release/*.apk
+            **/build/outputs/jar/release/*.jar
+            **/build/keiyoushi-source-info.json
+          if-no-files-found: error
+          retention-days: 1
 
-  - name: Clean up CI files
-    if: always()
-    run: |
-      rm -f signingkey.jks
+      - name: Clean up CI files
+        if: always()
+        run: |
+          rm -f signingkey.jks
 
-publish:
-name: Publish repo2
-needs:
-- prepare
-- build
+  publish:
+    name: Publish repo2
+    needs:
+      - prepare
+      - build
 
-if: >-
-  always() &&
-  inputs.build_mode != 'single' &&
-  github.repository == 'Clouddark75/extensions-source' &&
-  needs.prepare.result == 'success' &&
-  needs.build.result != 'failure' &&
-  needs.build.result != 'cancelled'
+    if: >-
+      always() &&
+      inputs.build_mode != 'single' &&
+      github.repository == 'Clouddark75/extensions-source' &&
+      needs.prepare.result == 'success' &&
+      needs.build.result != 'failure' &&
+      needs.build.result != 'cancelled'
 
-runs-on: ubuntu-latest
-timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
-steps:
-  - name: Download APK artifacts
-    if: needs.build.result == 'success'
-    uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-    with:
-      path: ~/apk-artifacts
+    steps:
+      - name: Download APK artifacts
+        if: needs.build.result == 'success'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: ~/apk-artifacts
 
-  - name: Checkout selected branch
-    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    with:
-      ref: ${{ github.ref_name }}
-      path: M5
-      persist-credentials: false
+      - name: Checkout selected branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          path: M5
+          persist-credentials: false
 
-  - name: Checkout repo2
-    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    with:
-      ref: repo2
-      path: repo2
-      persist-credentials: true
+      - name: Checkout repo2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: repo2
+          path: repo2
+          persist-credentials: true
 
-  - name: Publish repository
-    env:
-      DELETE: ${{ needs.prepare.outputs.delete }}
-    run: |
-      echo "========================================"
-      echo "Publishing extensions"
-      echo "========================================"
+      - name: Publish repository
+        env:
+          DELETE: ${{ needs.prepare.outputs.delete }}
+        run: |
+          echo "========================================"
+          echo "Publishing extensions"
+          echo "========================================"
 
-      echo "Source branch: ${{ github.ref_name }}"
-      echo "Build mode: ${{ inputs.build_mode }}"
-      echo "Artifacts: $HOME/apk-artifacts"
-      echo "Delete list: $DELETE"
+          echo "Source branch: ${{ github.ref_name }}"
+          echo "Build mode: ${{ inputs.build_mode }}"
+          echo "Artifacts: $HOME/apk-artifacts"
+          echo "Delete list: $DELETE"
 
-      echo "========================================"
+          echo "========================================"
 
-      python -u \
-        "$GITHUB_WORKSPACE/M5/.github/scripts/publish-repo.py" \
-        "$DELETE" \
-        "$GITHUB_SHA" \
-        "$GITHUB_WORKSPACE/repo2"
+          python -u \
+            "$GITHUB_WORKSPACE/M5/.github/scripts/publish-repo.py" \
+            "$DELETE" \
+            "$GITHUB_SHA" \
+            "$GITHUB_WORKSPACE/repo2"
 
-  - name: Commit repo2
-    working-directory: repo2
-    run: |
-      git config user.email "156378334+keiyoushi-bot@users.noreply.github.com"
-      git config user.name "keiyoushi-bot"
+      - name: Commit repo2
+        working-directory: repo2
+        run: |
+          git config user.email "156378334+keiyoushi-bot@users.noreply.github.com"
+          git config user.name "keiyoushi-bot"
 
-      echo "========================================"
-      echo "repo2 status"
-      echo "========================================"
+          echo "========================================"
+          echo "repo2 status"
+          echo "========================================"
 
-      git status --short
+          git status --short
 
-      if [ -n "$(git status --porcelain)" ]; then
-        echo "Changes detected."
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Changes detected."
 
-        git add apk/
-        git add icon/
-        git add index.json
-        git add index.min.json
-        git add index.html
+            git add apk/
+            git add icon/
+            git add index.json
+            git add index.min.json
+            git add index.html
 
-        git commit -m "Update extensions repo"
+            git commit -m "Update extensions repo"
 
-        git push origin repo2
-      else
-        echo "No changes to commit."
-      fi
+            git push origin repo2
+          else
+            echo "No changes to commit."
+          fi
 
-  - name: Purge jsDelivr cache
-    run: |
-      echo "Purging jsDelivr cache..."
+      - name: Purge jsDelivr cache
+        run: |
+          echo "Purging jsDelivr cache..."
 
-      curl -fsS \
-        "https://purge.jsdelivr.net/gh/Clouddark75/extensions-source@repo2/index.json"
+          curl -fsS \
+            "https://purge.jsdelivr.net/gh/Clouddark75/extensions-source@repo2/index.json"
 
-      curl -fsS \
-        "https://purge.jsdelivr.net/gh/Clouddark75/extensions-source@repo2/index.min.json"
+          curl -fsS \
+            "https://purge.jsdelivr.net/gh/Clouddark75/extensions-source@repo2/index.min.json"
 
-      echo
-      echo "jsDelivr cache purge completed."
+          echo
+          echo "jsDelivr cache purge completed."
