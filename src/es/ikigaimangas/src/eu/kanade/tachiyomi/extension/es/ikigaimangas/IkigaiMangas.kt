@@ -33,6 +33,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.jsoup.nodes.Element
 import rx.Observable
+import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -162,11 +163,20 @@ abstract class IkigaiMangas :
         filters: FilterList,
     ): Observable<MangasPage> {
         if (query.isNotEmpty()) {
-            if (seriesCache != null) {
-                return Observable.just(qwikDataParse(query, seriesCache!!, page))
+            val contentFilter = filters.filterIsInstance<ContentFilter>().firstOrNull()
+                ?: ContentFilter()
+
+            val cachedSeries = seriesCache
+            if (cachedSeries != null) {
+                return Observable.just(
+                    qwikDataParse(query, cachedSeries, page, contentFilter),
+                )
             }
+
             val series = getQuerySeriesList()
-            return Observable.just(qwikDataParse(query, series, page))
+            return Observable.just(
+                qwikDataParse(query, series, page, contentFilter),
+            )
         }
 
         return client.newCall(searchMangaRequest(page, query, filters))
@@ -241,21 +251,35 @@ abstract class IkigaiMangas :
         return MangasPage(mangaList, hasNextPage)
     }
 
-    private fun qwikDataParse(query: String, seriesList: List<QwikSeriesDto>, page: Int): MangasPage {
-        val nsfwEnabled = preferences.showNsfwPref
+    private fun qwikDataParse(
+        query: String,
+        seriesList: List<QwikSeriesDto>,
+        page: Int,
+        contentFilter: ContentFilter,
+    ): MangasPage {
+        val searchTerm = query.toSearchTerm()
 
         val filteredSeries = seriesList
-            .filter { it.type == "comic" }
-            .filter { nsfwEnabled || !it.isMature }
-            .filter { it.name.contains(query, ignoreCase = true) }
+            .filter { it.type == "comic" && contentFilter.matches(it.isMature) }
+            .filter { series ->
+                series.titles.any { it.toSearchTerm().contains(searchTerm) }
+            }
 
         val pagedSeries = filteredSeries
             .drop((page - 1) * PAGE_SIZE)
             .take(PAGE_SIZE)
             .map { it.toSManga(imageCdnUrl) }
 
-        return MangasPage(pagedSeries, filteredSeries.size > page * PAGE_SIZE)
+        return MangasPage(
+            pagedSeries,
+            filteredSeries.size > page * PAGE_SIZE,
+        )
     }
+
+    private fun String.toSearchTerm(): String =
+        Normalizer.normalize(this, Normalizer.Form.NFD)
+            .replace(Regex("""\p{Mn}+"""), "")
+            .lowercase()
 
     override fun getMangaUrl(manga: SManga) = "$baseUrl/series/${manga.url}/"
 
@@ -374,7 +398,8 @@ abstract class IkigaiMangas :
     override fun chapterListParse(response: Response) = throw UnsupportedOperationException()
 
     override fun getFilterList() = FilterList(
-        Filter.Header("Nota: Los filtros son ignorados si se realiza una búsqueda por texto."),
+        ContentFilter(),
+        Filter.Header("Nota: Al buscar por texto solo se aplica el filtro de contenido."),
         Filter.Separator(),
         SortByFilter("Ordenar por", getSortProperties()),
         StatusFilter("Estados", getStatusFilters()),
