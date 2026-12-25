@@ -427,7 +427,6 @@ abstract class IkigaiMangas :
             if (chapters.isEmpty()) break
 
             chapterList.addAll(chapters)
-              chapterList.addAll(chapters)
             page++
         } while (
             document.selectFirst(
@@ -437,6 +436,7 @@ abstract class IkigaiMangas :
 
         chapterList.toList()
     }
+    
 
     private fun chapterListRequest(slug: String, page: Int): Request {
         val url = "$baseUrl/series/$slug/".toHttpUrl()
@@ -447,19 +447,18 @@ abstract class IkigaiMangas :
         return GET(url, headers)
     }
 
-    private fun chapterFromElement(element: Element): SChapter =
-        SChapter.create().apply {
-            setUrlWithoutDomain(element.attr("abs:href"))
-            name = element.selectFirst(".card-body .card-title")!!.text()
+    private fun chapterFromElement(element: Element): SChapter = SChapter.create().apply {
+        setUrlWithoutDomain(element.attr("abs:href"))
+        name = element.selectFirst(".card-body .card-title")!!.text()
 
-            val dateString = element
-                .selectFirst("time")
-                ?.attr("datetime")
-                ?.substringBeforeLast("(")
-                ?.trim()
+        val dateString = element
+            .selectFirst("time")
+            ?.attr("datetime")
+            ?.substringBeforeLast("(")
+            ?.trim()
 
-            date_upload = dateFormat.tryParse(dateString)
-        }
+        date_upload = dateFormat.tryParse(dateString)
+    }
 
     override fun pageListRequest(chapter: SChapter): Request = GET(
         baseUrl + chapter.url,
