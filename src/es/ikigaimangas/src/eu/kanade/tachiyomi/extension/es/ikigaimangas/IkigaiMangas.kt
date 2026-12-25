@@ -306,6 +306,8 @@ abstract class IkigaiMangas :
         val body = payload.toRequestBody()
 
         val requestHeaders = headersBuilder()
+            .set("Origin", qfuncUrl.scheme + "://" + qfuncUrl.host)
+            .set("Referer", home.location())
             .set("X-QRL", qfunc)
             .set("Content-Type", "application/qwik-json")
             .build()
