@@ -9,9 +9,6 @@ class GenreFilter(title: String, genres: List<Genre>) : Filter.Group<Genre>(titl
 
 class StatusFilter(title: String, statuses: List<Status>) : Filter.Group<Status>(title, statuses)
 
-class StatusFilter(title: String, statuses: List<Status>) :
-    Filter.Group<Status>(title, statuses)
-
 class ContentFilter :
     Filter.Select<String>(
         "Contenido",
