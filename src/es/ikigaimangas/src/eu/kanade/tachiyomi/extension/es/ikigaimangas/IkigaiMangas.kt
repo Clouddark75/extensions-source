@@ -381,8 +381,7 @@ abstract class IkigaiMangas :
 
     override fun getMangaUrl(manga: SManga) = "$baseUrl/series/${manga.url}/"
 
-    override fun mangaDetailsRequest(manga: SManga): Request =
-        GET("$baseUrl/series/${manga.url}/", headers)
+    override fun mangaDetailsRequest(manga: SManga): Request = GET("$baseUrl/series/${manga.url}/", headers)
 
     override fun mangaDetailsParse(response: Response): SManga {
         val document = response.asJsoup()
@@ -414,23 +413,22 @@ abstract class IkigaiMangas :
 
     override fun getChapterUrl(chapter: SChapter) = baseUrl + chapter.url
 
-    override fun fetchChapterList(manga: SManga): Observable<List<SChapter>> =
-        Observable.fromCallable {
-            val chapterList = mutableListOf<SChapter>()
-            var page = 1
+    override fun fetchChapterList(manga: SManga): Observable<List<SChapter>> = Observable.fromCallable {
+        val chapterList = mutableListOf<SChapter>()
+        var page = 1
 
-            do {
-                val request = chapterListRequest(manga.url, page)
-                val document = client.newCall(request).execute().asJsoup()
+        do {
+            val request = chapterListRequest(manga.url, page)
+            val document = client.newCall(request).execute().asJsoup()
 
-                val chapters = document
-                    .select("section.card > ul.grid a.card")
-                    .map(::chapterFromElement)
+            val chapters = document
+                .select("section.card > ul.grid a.card")
+                .map(::chapterFromElement)
 
-                if (chapters.isEmpty()) break
+            if (chapters.isEmpty()) break
 
-                chapterList.addAll(chapters)
-                page++
+            chapterList.addAll(chapters)
+            page++
             } while (
                 document.selectFirst(
                     "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
