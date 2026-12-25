@@ -192,14 +192,11 @@ jobs:
           printf '%s\n' "${TASKS[@]}"
 
           echo "========================================"
-          echo "Running Gradle with complete diagnostic output"
+          echo "Running Gradle build"
           echo "========================================"
 
           set +e
-          ./gradlew "${TASKS[@]}" \
-            --console=plain \
-            --full-stacktrace \
-            --info 2>&1 | tee build.log
+          ./gradlew "${TASKS[@]}" --console=plain 2>&1 | tee build.log
 
           BUILD_STATUS=${PIPESTATUS[0]}
           set -e
@@ -209,6 +206,43 @@ jobs:
           echo "========================================"
 
           exit "$BUILD_STATUS"
+
+      - name: Generate complete Spotless changes
+        if: failure()
+        shell: bash
+        run: |
+          echo "========================================"
+          echo "Running Spotless Apply to capture every formatting change"
+          echo "========================================"
+
+          set +e
+          ./gradlew spotlessApply --console=plain > spotless-apply.log 2>&1
+          APPLY_STATUS=$?
+          set -e
+
+          git diff --no-ext-diff --binary > spotless-fixes.patch
+          git diff --no-ext-diff --stat > spotless-fixes-summary.txt
+
+          echo "Spotless Apply exit code: $APPLY_STATUS"
+          echo
+          echo "Changed files:"
+          cat spotless-fixes-summary.txt
+
+          if [ ! -s spotless-fixes.patch ]; then
+            echo "No tracked formatting changes were produced."
+          fi
+
+      - name: Upload Spotless diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: spotless-diagnostics-${{ matrix.chunk.number }}
+          path: |
+            spotless-fixes.patch
+            spotless-fixes-summary.txt
+            spotless-apply.log
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Upload build logs
         if: always()
