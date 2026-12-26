@@ -20,6 +20,7 @@ import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.MarkdownDescription
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.attrOrNull
+import keiyoushi.utils.comicTypeLanguage
 import keiyoushi.utils.firstInstanceOrNull
 import keiyoushi.utils.getPreferencesLazy
 import keiyoushi.utils.parseAs
@@ -126,13 +127,15 @@ abstract class Mangastash :
                 .sortedBy { TAG_GROUP_ORDER.indexOf(it.selectFirst(".tag-category")?.text()).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
                 .flatMap { group -> group.select("a.tag-chip").map { it.text() } }
                 .distinct()
+            originalLanguage = page.select(".series-tags .tag-group:has(.tag-category:containsOwn(Formats:)) a.tag-chip")
+                .firstNotNullOfOrNull { comicTypeLanguage(it.text()) }
             val rating = page.selectFirst(".rating-average")?.text()?.let(RATING_REGEX::find)
             description = MarkdownDescription.Builder()
-                .rating(rating?.groupValues?.get(1)?.toDoubleOrNull(), max = 5, votes = rating?.groupValues?.get(2)?.toIntOrNull())
                 .info(*(badges.filter { it.lowercase() !in STATUSES } + page.select(".series-rankings span").map { it.text() }).toTypedArray())
                 .description(page.selectFirst(".series-description"))
-                .altTitles(listOfNotNull(page.selectFirst(".series-title-romaji")?.textOrNull()))
                 .build()
+            this.rating = SManga.Rating.of(rating?.groupValues?.get(1)?.toDoubleOrNull(), max = 5, votes = rating?.groupValues?.get(2)?.toIntOrNull())
+            altTitles = listOfNotNull(page.selectFirst(".series-title-romaji")?.textOrNull())
         }
 
         val chapterList = page.select("#chapter-list a.chapter-row").map { row ->
@@ -142,7 +145,7 @@ abstract class Mangastash :
                     append(row.selectFirst(".chapter-num")!!.text())
                     row.selectFirst(".chapter-title")?.textOrNull()?.let { append(" - ", it) }
                 }
-                chapterNumber = row.attrOrNull("data-num")?.toFloatOrNull() ?: -1f
+                number = row.attrOrNull("data-num")?.toDoubleOrNull() ?: Double.NaN
             }
         }.asReversed()
 

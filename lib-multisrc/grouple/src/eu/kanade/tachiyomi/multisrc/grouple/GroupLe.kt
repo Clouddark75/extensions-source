@@ -19,6 +19,7 @@ import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.MarkdownDescription
 import keiyoushi.utils.asJsoup
+import keiyoushi.utils.comicTypeLanguage
 import keiyoushi.utils.getPreferencesLazy
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.toJsonElement
@@ -316,19 +317,16 @@ abstract class GroupLe :
                     .ifEmpty { element.absUrl("data-original") }
                     .ifEmpty { element.absUrl("data-bg") }
             }.orEmpty(),
-            description = MarkdownDescription.Builder().apply {
-                rating(
-                    rating = document.selectFirst(".cr-hero-rating .cr-hero-rating__value")?.text()?.toDoubleOrNull(),
-                    votes = document.selectFirst(".cr-hero-rating__text")?.text()?.filter { it.isDigit() }?.toIntOrNull(),
-                )
-                description(document.selectFirst(descriptionSelector)?.text())
-                altTitles(
-                    titles = document.select("#alt-names-dialog .modal-body .py-1")
-                        .mapNotNull { it.text().takeIf(String::isNotEmpty) }
-                        .distinct(),
-                    label = "Альтернативные названия",
-                )
-            }.build(),
+            altTitles = document.select("#alt-names-dialog .modal-body .py-1").map { it.text() },
+            rating = document.selectFirst(".cr-hero-rating .cr-hero-rating__value")?.text()?.toDoubleOrNull()
+                ?.takeIf { it > 0 }
+                ?.let { value ->
+                    val votes = document.selectFirst(".cr-hero-rating__text")?.text()?.filter { it.isDigit() }?.toIntOrNull()
+                    SManga.Rating.of(value, max = 10, votes = votes)
+                },
+            description = MarkdownDescription.Builder()
+                .description(document.selectFirst(descriptionSelector)?.text())
+                .build(),
             author = authorNames.distinct().joinToString().takeIf { it.isNotBlank() },
             artist = artistNames.distinct().joinToString().takeIf { it.isNotBlank() },
             genres = buildList {
@@ -336,6 +334,7 @@ abstract class GroupLe :
                 add(age)
                 addAll(tags)
             }.filter { it.isNotBlank() }.map { it.lowercase(Locale.ROOT) }.distinct(),
+            originalLanguage = comicTypeLanguage(category),
             status = when {
                 releaseStatus.contains("продолж") || releaseStatus.contains("начат") -> SManga.Status.ONGOING
 
@@ -370,7 +369,7 @@ abstract class GroupLe :
             val urlElement = element.selectFirst("a.chapter-link")!!
             val chapterInf = element.selectFirst("td.item-title")!!
 
-            val chapterNumber = chapterInf.attr("data-num").toFloat() / 10
+            val chapterNumber = chapterInf.attr("data-num").toDouble() / 10
 
             var chapterName = urlElement.ownText()
             if (manga.title.length > 25) {
@@ -408,7 +407,7 @@ abstract class GroupLe :
                 name = chapterName,
                 scanlators = chapterScanlatorsFromElement(urlElement, element),
                 dateUpload = dateFormat.tryParseDate(element.selectFirst("td.d-none:last-of-type")?.text()),
-                chapterNumber = chapterNumber,
+                number = chapterNumber,
             )
         }
     }

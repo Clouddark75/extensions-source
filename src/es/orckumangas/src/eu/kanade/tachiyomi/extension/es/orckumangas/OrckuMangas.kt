@@ -12,6 +12,7 @@ import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.asJsoup
+import keiyoushi.utils.comicTypeLanguage
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.textOrNull
 import keiyoushi.utils.toJsonElement
@@ -108,6 +109,7 @@ abstract class OrckuMangas : KeiSource() {
                 info?.selectFirst("div:has(dt:containsOwn(Tipo)) dd")?.textOrNull()?.let(::add)
                 document.select("a[href*=biblioteca?genre=]").mapTo(this) { it.text() }
             }
+            originalLanguage = comicTypeLanguage(info?.selectFirst("div:has(dt:containsOwn(Tipo)) dd")?.text())
         }
     }
 

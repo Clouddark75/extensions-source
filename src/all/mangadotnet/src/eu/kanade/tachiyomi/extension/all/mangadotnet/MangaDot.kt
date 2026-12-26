@@ -329,7 +329,7 @@ abstract class MangaDot :
             else -> return null
         }
 
-        val tmpManga = SManga.create().apply { this.url = mangaUrl }
+        val tmpManga = SManga(url = mangaUrl, title = "")
         return getMangaUpdate(tmpManga, emptyList(), fetchDetails = true, fetchChapters = false).manga()
     }
 
@@ -337,7 +337,7 @@ abstract class MangaDot :
     override val supportsFilterFetching get() = true
 
     @Serializable
-    private data class FilterDataDto(
+    private class FilterDataDto(
         val genres: List<String>? = null,
         val tags: List<String>? = null,
     )
@@ -533,15 +533,16 @@ abstract class MangaDot :
                     response.parseAs<List<Volume>>()
                         .filter { it.language == null || it.language.equals(lang, true) || it.language.equals(queryLang, true) }
                         .map { vol ->
-                            SChapter.create().apply {
-                                url = ChapterUrl(vol.id.toString(), vol.source, true).toJsonString()
-                                name = "Volume ${(vol.volume ?: 0f).toString().removeSuffix(".0")}"
-                                chapterNumber = 0f
+                            SChapter(
+                                url = ChapterUrl(vol.id.toString(), vol.source, true).toJsonString(),
+                                name = "Volume ${(vol.volume ?: 0f).toString().removeSuffix(".0")}",
+                                volume = vol.volume?.toInt(),
+                                number = 0.0,
                                 scanlators = vol.groups.map { it.name }.ifEmpty {
                                     listOfNotNull((vol.group ?: vol.scanlator)?.takeIf { it.isNotBlank() })
-                                }
-                                dateUpload = Instant.tryParse(vol.date?.replace(" ", "T"))
-                            }
+                                },
+                                dateUpload = Instant.tryParse(vol.date?.replace(" ", "T")),
+                            )
                         }
                 }
             } else {
@@ -572,10 +573,10 @@ abstract class MangaDot :
             }
 
             val dedupedChapters = mutableListOf<SChapter>()
-            val grouped = allChapters.groupBy { it.chapterNumber }
+            val grouped = allChapters.groupBy { it.number }
 
             for ((chapterNum, chapterGroup) in grouped) {
-                if (chapterNum <= 0f || chapterGroup.size == 1) {
+                if ((chapterNum ?: 0.0) <= 0.0 || chapterGroup.size == 1) {
                     dedupedChapters.addAll(chapterGroup)
                     continue
                 }
@@ -619,20 +620,21 @@ abstract class MangaDot :
             response.parseAs<List<Chapter>>()
                 .filter { it.language == null || it.language.equals(lang, true) || it.language.equals(queryLang, true) }
                 .map { chapter ->
-                    SChapter.create().apply {
-                        url = ChapterUrl(chapter.id.toString(), chapter.source, false).toJsonString()
+                    SChapter(
+                        url = ChapterUrl(chapter.id.toString(), chapter.source, false).toJsonString(),
                         name = buildString {
                             val number = chapter.number?.toString()?.removeSuffix(".0") ?: "0"
                             val name = chapter.name ?: ""
                             if (!name.contains(number)) append("Chapter ", number, ": ")
                             append(name.trim())
-                        }
-                        chapterNumber = chapter.number ?: 0f
+                        },
+                        volume = chapter.volume?.toInt(),
+                        number = chapter.number ?: 0.0,
                         scanlators = chapter.groups.map { it.name }.ifEmpty {
                             listOfNotNull((chapter.group ?: chapter.scanlator)?.takeIf { it.isNotBlank() })
-                        }
-                        dateUpload = Instant.tryParse(chapter.date?.replace(" ", "T"))
-                    }
+                        },
+                        dateUpload = Instant.tryParse(chapter.date?.replace(" ", "T")),
+                    )
                 }
                 .asReversed()
         }

@@ -12,6 +12,7 @@ import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.asJsoup
+import keiyoushi.utils.comicTypeLanguage
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.toJsonElement
 import keiyoushi.utils.tryParse
@@ -265,16 +266,12 @@ abstract class ZeistManga : KeiSource() {
         val profileManga = document.selectFirst(mangaDetailsSelector)!!
         return SManga.create().apply {
             thumbnailUrl = profileManga.selectFirst(mangaDetailsSelectorThumbnail)!!.attr("abs:src")
-            description = buildString {
-                append(profileManga.select(mangaDetailsSelectorDescription).text())
-                append("\n\n")
-                profileManga.selectFirst(mangaDetailsSelectorAltName)?.text()?.takeIf { it.isNotBlank() }?.let {
-                    append(intl["alternative_names"])
-                    append(it)
-                }
-            }.trim()
+            description = profileManga.select(mangaDetailsSelectorDescription).text().trim()
+            altTitles = listOfNotNull(profileManga.selectFirst(mangaDetailsSelectorAltName)?.text())
             genres = profileManga.select(mangaDetailsSelectorGenres)
                 .map { it.text() }
+            // The type filter's labels
+            originalLanguage = genres.firstNotNullOfOrNull(::comicTypeLanguage)
             author = profileManga.selectFirst(mangaDetailsSelectorAuthor)?.text()
             artist = profileManga.selectFirst(mangaDetailsSelectorArtist)?.text()
             status = parseStatus(profileManga.selectFirst(mangaDetailsSelectorStatus)?.text() ?: "")
@@ -512,10 +509,13 @@ abstract class ZeistManga : KeiSource() {
 
     protected open val statusCancelledList = listOf(
         "cancelled",
+        "cancelado",
+    )
+
+    protected open val statusDroppedList = listOf(
         "dropped",
         "dropado",
         "abandonado",
-        "cancelado",
     )
 
     // Utils
@@ -531,6 +531,7 @@ abstract class ZeistManga : KeiSource() {
         in statusCompletedList -> SManga.Status.COMPLETED
         in statusHiatusList -> SManga.Status.ON_HIATUS
         in statusCancelledList -> SManga.Status.CANCELLED
+        in statusDroppedList -> SManga.Status.DROPPED
         else -> SManga.Status.UNKNOWN
     }
 
