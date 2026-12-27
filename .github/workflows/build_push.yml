@@ -17,7 +17,7 @@ on:
         description: "Extension to compile in single mode (e.g. es.cloudscan)"
         required: false
         type: string
-        default: "es.cloudscan"
+        default: "es.echomanga"
 
 permissions:
   contents: write
