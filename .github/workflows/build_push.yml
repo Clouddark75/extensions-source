@@ -7,11 +7,17 @@ on:
         description: "Choose which extensions to compile"
         required: true
         type: choice
-        default: updated
+        default: single
         options:
+          - single
           - updated
           - all
           - mangacrab
+      extension_id:
+        description: "Extension to compile in single mode (e.g. es.cloudscan)"
+        required: false
+        type: string
+        default: "es.cloudscan"
 
 permissions:
   contents: write
@@ -28,7 +34,7 @@ env:
 jobs:
   prepare:
     name: Prepare job
-    if: ${{ inputs.build_mode != 'mangacrab' }}
+    if: ${{ inputs.build_mode != 'mangacrab' && inputs.build_mode != 'single' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -38,7 +44,6 @@ jobs:
       full_rebuild: ${{ steps.generate-matrices.outputs.full_rebuild }}
 
     steps:
-
       - name: Install Android SDK Build Tools
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -113,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    if: ${{ inputs.build_mode != 'mangacrab' && toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
+    if: ${{ inputs.build_mode != 'mangacrab' && inputs.build_mode != 'single' && toJson(fromJson(needs.prepare.outputs.matrix).chunk) != '[]' }}
 
     strategy:
       fail-fast: false
@@ -292,6 +297,107 @@ jobs:
         if: always()
         run: rm -f signingkey.jks
 
+  build-single:
+    name: Build single extension (${{ inputs.extension_id }})
+    if: ${{ inputs.build_mode == 'single' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+
+      - name: Validate extension
+        id: extension
+        env:
+          EXTENSION_ID: ${{ inputs.extension_id }}
+        run: |
+          if [[ ! "$EXTENSION_ID" =~ ^[a-z0-9_-]+\.[a-z0-9_-]+$ ]]; then
+            echo "::error::Invalid extension ID. Use the format lang.extension, for example es.cloudscan"
+            exit 1
+          fi
+
+          MODULE="src/${EXTENSION_ID//./\/}"
+          if [ ! -f "$MODULE/build.gradle.kts" ]; then
+            echo "::error::Extension not found: $MODULE"
+            exit 1
+          fi
+
+          echo "module=$MODULE" >> "$GITHUB_OUTPUT"
+          echo "========================================"
+          echo "Selected extension: $EXTENSION_ID"
+          echo "Gradle module: :${MODULE//\//:}"
+          echo "========================================"
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+
+      - name: Prepare signing key
+        run: |
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > signingkey.jks
+
+      - name: Build selected APK and JAR
+        env:
+          MODULE: ${{ steps.extension.outputs.module }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          GRADLE_MODULE=":${MODULE//\//:}"
+
+          echo "========================================"
+          echo "Building $GRADLE_MODULE"
+          echo "========================================"
+
+          ./gradlew \
+            "${GRADLE_MODULE}:assembleRelease" \
+            "${GRADLE_MODULE}:createReleaseExtensionJar"
+
+      - name: Verify generated files
+        env:
+          MODULE: ${{ steps.extension.outputs.module }}
+        run: |
+          echo "========================================"
+          echo "Generated APK files"
+          echo "========================================"
+
+          find "$MODULE/build/outputs/apk/release" \
+            -name "*.apk" -print
+
+          echo "========================================"
+          echo "Generated JAR files"
+          echo "========================================"
+
+          find "$MODULE/build/outputs/jar/release" \
+            -name "*.jar" -print
+
+      - name: Upload selected extension artifacts
+        if: github.repository == 'Clouddark75/extensions-source'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: single-extension-${{ inputs.extension_id }}
+          path: |
+            ${{ steps.extension.outputs.module }}/build/outputs/apk/release/*.apk
+            ${{ steps.extension.outputs.module }}/build/outputs/jar/release/*.jar
+            ${{ steps.extension.outputs.module }}/build/keiyoushi-source-info.json
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Clean up CI files
+        if: always()
+        run: rm -f signingkey.jks
+
   publish:
     name: Publish repo3
     needs:
@@ -301,6 +407,7 @@ jobs:
     if: >-
       always() &&
       inputs.build_mode != 'mangacrab' &&
+      inputs.build_mode != 'single' &&
       github.repository == 'Clouddark75/extensions-source' &&
       needs.prepare.result == 'success' &&
       needs.build.result != 'failure' &&
