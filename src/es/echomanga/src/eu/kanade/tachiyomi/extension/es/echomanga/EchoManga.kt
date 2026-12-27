@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.echomanga
 
 import android.util.Base64
@@ -11,6 +12,7 @@ import keiyoushi.source.model.Page
 import keiyoushi.source.model.SChapter
 import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
+import keiyoushi.utils.applicationContext
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.runWebView
 import kotlinx.serialization.json.JsonElement
@@ -20,7 +22,14 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.buffer
+import okio.source
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 
 @Source
@@ -82,83 +91,122 @@ abstract class EchoManga : KeiSource() {
     override fun getChapterUrl(chapter: SChapter) = "$baseUrl/leer/${chapter.url}"
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val pageBuffers = mutableMapOf<Int, StringBuilder>()
-        val pages = sortedMapOf<Int, String>()
+        val pageFiles = sortedMapOf<Int, String>()
+        val streams = mutableMapOf<Int, FileOutputStream>()
         val pool = ('a'..'z') + ('A'..'Z')
         val interfaceName = (1..(10..20).random())
             .map { pool.random() }
             .joinToString("")
 
+        val sessionId = UUID.randomUUID().toString().replace("-", "")
+        val sessionDir = File(applicationContext.cacheDir, "echomanga/$sessionId")
         val chapterUrl = getChapterUrl(chapter)
 
-        return runWebView(timeout = 2.minutes) {
-            userAgent = headers["User-Agent"]!!
+        cleanOldTempFiles()
 
-            webMessageBridge(interfaceName) { message ->
-                when {
-                    message == "DONE" -> {
-                        if (pages.isEmpty()) {
-                            reject(Exception("No pages found in chapter"))
-                        } else {
-                            pages.map { (number, image) ->
-                                Page(number - 1, imageUrl = LOCAL_URL + image)
-                            }.let(::resolve)
-                        }
-                    }
+        if (!sessionDir.mkdirs()) {
+            throw IOException("Unable to create temporary directory")
+        }
 
-                    message.startsWith("CHUNK:") -> {
-                        val parts = message.split(":", limit = 3)
+        return try {
+            runWebView(timeout = 2.minutes) {
+                userAgent = headers["User-Agent"]!!
 
-                        if (parts.size == 3) {
-                            val page = parts[1].toIntOrNull()
-                            val chunk = parts[2]
+                webMessageBridge(interfaceName) { message ->
+                    when {
+                        message.startsWith("PAGE_START:") -> {
+                            val page = message.removePrefix("PAGE_START:").toIntOrNull()
 
-                            if (page != null && chunk.isNotEmpty()) {
-                                pageBuffers.getOrPut(page) {
-                                    StringBuilder(JPEG_HEADER)
-                                }.append(chunk)
+                            if (page == null || page < 1) {
+                                reject(IOException("Invalid page number"))
+                            } else {
+                                streams.remove(page)?.close()
+                                streams[page] = FileOutputStream(File(sessionDir, "$page.jpg"))
                             }
                         }
-                    }
 
-                    message.startsWith("PAGE_END:") -> {
-                        val page = message.removePrefix("PAGE_END:").toIntOrNull()
+                        message.startsWith("CHUNK:") -> {
+                            val parts = message.split(":", limit = 3)
 
-                        if (page != null) {
-                            pageBuffers.remove(page)?.let { buffer ->
-                                pages[page] = buffer.toString()
+                            if (parts.size == 3) {
+                                val page = parts[1].toIntOrNull()
+                                val output = page?.let { streams[it] }
+
+                                if (output == null) {
+                                    reject(IOException("Temporary file not found for page"))
+                                } else {
+                                    output.write(Base64.decode(parts[2], Base64.DEFAULT))
+                                }
                             }
                         }
-                    }
 
-                    message == "AD_REQUIRED" -> {
-                        reject(Exception("Es necesario desbloquear el capítulo en WebView"))
-                    }
+                        message.startsWith("PAGE_END:") -> {
+                            val page = message.removePrefix("PAGE_END:").toIntOrNull()
+                            val output = page?.let { streams.remove(it) }
 
-                    message == "VIP_REQUIRED" -> {
-                        reject(Exception("El capítulo requiere acceso VIP"))
-                    }
+                            if (page == null || output == null) {
+                                reject(IOException("Unable to finish page"))
+                            } else {
+                                output.close()
 
-                    message.startsWith("ERROR:") -> {
-                        reject(Exception(message.removePrefix("ERROR:")))
+                                val file = File(sessionDir, "$page.jpg")
+
+                                if (!file.isFile || file.length() == 0L) {
+                                    reject(IOException("Page $page is empty"))
+                                } else {
+                                    pageFiles[page] = "${LOCAL_URL}echomanga/$sessionId/$page.jpg"
+                                }
+                            }
+                        }
+
+                        message == "DONE" -> {
+                            if (streams.isNotEmpty()) {
+                                reject(IOException("Some pages were not saved completely"))
+                            } else if (pageFiles.isEmpty()) {
+                                reject(IOException("No pages found in chapter"))
+                            } else {
+                                pageFiles.map { (number, image) ->
+                                    Page(number - 1, imageUrl = image)
+                                }.let(::resolve)
+                            }
+                        }
+
+                        message == "AD_REQUIRED" -> {
+                            reject(Exception("Es necesario desbloquear el capítulo en WebView"))
+                        }
+
+                        message == "VIP_REQUIRED" -> {
+                            reject(Exception("El capítulo requiere acceso VIP"))
+                        }
+
+                        message.startsWith("ERROR:") -> {
+                            reject(Exception(message.removePrefix("ERROR:")))
+                        }
                     }
                 }
-            }
 
-            onPageStarted { url ->
-                if (url == chapterUrl) {
+                onPageStarted { url ->
+                    if (url == chapterUrl) {
+                        evaluateJs(getInterceptorScript(interfaceName))
+                    }
+                }
+
+                onPageFinished { url ->
+                    if (url != chapterUrl) return@onPageFinished
+
                     evaluateJs(getInterceptorScript(interfaceName))
+                    evaluateJs(getExtractionScript(interfaceName))
                 }
+
+                loadUrl(chapterUrl)
+            }
+        } catch (error: Throwable) {
+            streams.values.forEach { stream ->
+                runCatching { stream.close() }
             }
 
-            onPageFinished { url ->
-                if (url != chapterUrl) return@onPageFinished
-
-                evaluateJs(getInterceptorScript(interfaceName))
-                evaluateJs(getExtractionScript(interfaceName))
-            }
-
-            loadUrl(chapterUrl)
+            sessionDir.deleteRecursively()
+            throw error
         }
     }
 
@@ -206,6 +254,9 @@ abstract class EchoManga : KeiSource() {
                                 quality: 0.95
                             });
 
+                            output.width = 0;
+                            output.height = 0;
+
                             const dataUrl = await new Promise((resolve, reject) => {
                                 const reader = new FileReader();
                                 reader.onload = () => resolve(reader.result);
@@ -215,6 +266,9 @@ abstract class EchoManga : KeiSource() {
 
                             const base64 = String(dataUrl).split(',', 2)[1];
                             const chunkSize = 48 * 1024;
+
+                            send('PAGE_START:' + page);
+                            await delay(0);
 
                             for (
                                 let offset = 0;
@@ -340,34 +394,58 @@ abstract class EchoManga : KeiSource() {
         chain: Interceptor.Chain,
     ): Response {
         val request = chain.request()
-        val url = request.url.toString()
+        val path = request.url.encodedPath.removePrefix("/echomanga/")
 
-        if (!url.startsWith("${LOCAL_URL}data:image/")) {
+        if (
+            !request.url.toString().startsWith("${LOCAL_URL}echomanga/") ||
+            !path.matches(Regex("[a-f0-9]{32}/\\d+\\.jpg"))
+        ) {
             return chain.proceed(request)
         }
 
-        val headerEnd = url.indexOf(',')
-        val metadata = url.substring(0, headerEnd).removePrefix(LOCAL_URL)
-        val base64 = url.substring(headerEnd + 1)
+        val file = File(applicationContext.cacheDir, "echomanga/$path")
 
-        val mimeType = metadata.substringBefore(';').removePrefix("data:")
-
-        val bytes = Base64.decode(base64, Base64.DEFAULT)
+        if (!file.isFile) {
+            return Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(404)
+                .message("Image not found")
+                .body(ByteArray(0).toResponseBody(null))
+                .build()
+        }
 
         return Response.Builder()
             .request(request)
             .protocol(Protocol.HTTP_1_1)
             .code(200)
             .message("OK")
-            .header("Content-Type", mimeType)
-            .header("Content-Length", bytes.size.toString())
-            .body(bytes.toResponseBody(mimeType.toMediaType()))
+            .header("Content-Type", "image/jpeg")
+            .body(
+                object : ResponseBody() {
+                    override fun contentType() = "image/jpeg".toMediaType()
+
+                    override fun contentLength() = file.length()
+
+                    override fun source() = file.source().buffer()
+                },
+            )
             .build()
+    }
+
+    private fun cleanOldTempFiles() {
+        val directory = File(applicationContext.cacheDir, "echomanga")
+        val expiration = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+
+        directory.listFiles()?.forEach { file ->
+            if (file.lastModified() < expiration) {
+                file.deleteRecursively()
+            }
+        }
     }
 
     companion object {
         const val PER_PAGE = 60
         const val LOCAL_URL = "http://127.0.0.1/"
-        const val JPEG_HEADER = "data:image/jpeg;base64,"
     }
 }
