@@ -82,6 +82,7 @@ abstract class EchoManga : KeiSource() {
     override fun getChapterUrl(chapter: SChapter) = "$baseUrl/leer/${chapter.url}"
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val pageBuffers = mutableMapOf<Int, StringBuilder>()
         val pages = sortedMapOf<Int, String>()
         val pool = ('a'..'z') + ('A'..'Z')
         val interfaceName = (1..(10..20).random())
@@ -105,18 +106,27 @@ abstract class EchoManga : KeiSource() {
                         }
                     }
 
-                    message.startsWith("PAGE:") -> {
+                    message.startsWith("CHUNK:") -> {
                         val parts = message.split(":", limit = 3)
 
                         if (parts.size == 3) {
                             val page = parts[1].toIntOrNull()
-                            val image = parts[2]
+                            val chunk = parts[2]
 
-                            if (
-                                page != null &&
-                                image.startsWith("data:image/png;base64,")
-                            ) {
-                                pages[page] = image
+                            if (page != null && chunk.isNotEmpty()) {
+                                pageBuffers.getOrPut(page) {
+                                    StringBuilder(JPEG_HEADER)
+                                }.append(chunk)
+                            }
+                        }
+                    }
+
+                    message.startsWith("PAGE_END:") -> {
+                        val page = message.removePrefix("PAGE_END:").toIntOrNull()
+
+                        if (page != null) {
+                            pageBuffers.remove(page)?.let { buffer ->
+                                pages[page] = buffer.toString()
                             }
                         }
                     }
@@ -164,6 +174,9 @@ abstract class EchoManga : KeiSource() {
             const send = message =>
                 window.$interfaceName.postMessage(message);
 
+            const delay = ms =>
+                new Promise(resolve => setTimeout(resolve, ms));
+
             proto.drawImage = function (source, ...args) {
                 const canvas = this.canvas;
                 const label = canvas.getAttribute('aria-label');
@@ -189,17 +202,34 @@ abstract class EchoManga : KeiSource() {
                             output.getContext('2d').drawImage(source, 0, 0);
 
                             const blob = await output.convertToBlob({
-                                type: 'image/png'
+                                type: 'image/jpeg',
+                                quality: 0.95
                             });
 
-                            const base64 = await new Promise((resolve, reject) => {
+                            const dataUrl = await new Promise((resolve, reject) => {
                                 const reader = new FileReader();
                                 reader.onload = () => resolve(reader.result);
                                 reader.onerror = reject;
                                 reader.readAsDataURL(blob);
                             });
 
-                            send('PAGE:' + page + ':' + base64);
+                            const base64 = String(dataUrl).split(',', 2)[1];
+                            const chunkSize = 48 * 1024;
+
+                            for (
+                                let offset = 0;
+                                offset < base64.length;
+                                offset += chunkSize
+                            ) {
+                                send(
+                                    'CHUNK:' + page + ':' +
+                                    base64.slice(offset, offset + chunkSize)
+                                );
+
+                                await delay(0);
+                            }
+
+                            send('PAGE_END:' + page);
                         })().catch(error => {
                             send('ERROR:' + error.message);
                         });
@@ -338,5 +368,6 @@ abstract class EchoManga : KeiSource() {
     companion object {
         const val PER_PAGE = 60
         const val LOCAL_URL = "http://127.0.0.1/"
+        const val JPEG_HEADER = "data:image/jpeg;base64,"
     }
 }
