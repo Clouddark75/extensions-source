@@ -207,7 +207,7 @@ abstract class ManhwaReel : KeiSource() {
                 name = chapter.optString("title")
                     .takeIf { it.isNotBlank() && it != "null" }
                     ?: "Capítulo $number",
-                Number = number.toDoubleOrNull() ?: Double.NaN,
+                number = number.toDoubleOrNull() ?: Double.NaN,
                 dateUpload = chapter.optString("publish_at").toUploadDate(),
             )
         }.reversed()
