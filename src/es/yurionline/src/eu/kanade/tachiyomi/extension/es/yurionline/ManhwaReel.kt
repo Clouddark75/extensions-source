@@ -107,10 +107,10 @@ abstract class ManhwaReel : KeiSource() {
         val pathSegments = chapter.url.split("/").filter { it.isNotBlank() }
         val slug = pathSegments.getOrNull(1)
             ?: throw Exception("No se pudo identificar la obra del capítulo.")
-        val chapterNumber = pathSegments.lastOrNull()
+        val numberString = pathSegments.lastOrNull()
             ?: throw Exception("No se pudo identificar el número del capítulo.")
 
-        val json = fetchJson("$baseUrl/api/reader/$slug/$chapterNumber")
+        val json = fetchJson("$baseUrl/api/reader/$slug/$numberString")
         val chapterData = json.optJSONObject("chapter")
             ?: throw Exception("No se encontró la información del capítulo en la respuesta.")
         val pages = chapterData.optJSONArray("pages") ?: JSONArray()
@@ -207,7 +207,7 @@ abstract class ManhwaReel : KeiSource() {
                 name = chapter.optString("title")
                     .takeIf { it.isNotBlank() && it != "null" }
                     ?: "Capítulo $number",
-                chapterNumber = number.toFloatOrNull() ?: -1f,
+                Number = number.toDoubleOrNull() ?: ?: Double.NaN,
                 dateUpload = chapter.optString("publish_at").toUploadDate(),
             )
         }.reversed()
@@ -243,6 +243,7 @@ abstract class ManhwaReel : KeiSource() {
         "completado" -> SManga.Status.COMPLETED
         "pausado" -> SManga.Status.ON_HIATUS
         "cancelado" -> SManga.Status.CANCELLED
+        "abandonado" -> SManga.Status.DROPPED
         else -> SManga.Status.UNKNOWN
     }
 
