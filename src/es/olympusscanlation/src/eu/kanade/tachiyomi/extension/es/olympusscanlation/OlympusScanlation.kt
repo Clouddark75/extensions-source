@@ -121,11 +121,10 @@ abstract class OlympusScanlation :
         return super.fetchPopularManga(page)
     }
 
-    override fun popularMangaRequest(page: Int): Request =
-        GET(
-            "$baseUrl/api/rankings?page=$page&period=total_ranking",
-            headers,
-        )
+    override fun popularMangaRequest(page: Int): Request = GET(
+        "$baseUrl/api/rankings?page=$page&period=total_ranking",
+        headers,
+    )
 
     override fun popularMangaParse(response: Response): MangasPage {
         val result = response.parseAs<RankingDto>()
@@ -153,8 +152,7 @@ abstract class OlympusScanlation :
         return super.fetchLatestUpdates(page)
     }
 
-    override fun latestUpdatesRequest(page: Int): Request =
-        GET("$baseUrl/api/new-chapters?page=$page", headers)
+    override fun latestUpdatesRequest(page: Int): Request = GET("$baseUrl/api/new-chapters?page=$page", headers)
 
     override fun latestUpdatesParse(response: Response): MangasPage {
         val result = response.parseAs<NewChaptersDto>()
@@ -360,8 +358,7 @@ abstract class OlympusScanlation :
         }
     }
 
-    override fun imageUrlParse(response: Response): String =
-        throw UnsupportedOperationException()
+    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
     // Preferences
 
@@ -376,8 +373,7 @@ abstract class OlympusScanlation :
         }
     }
 
-    private fun SharedPreferences.fetchDomainPref() =
-        getBoolean(FETCH_DOMAIN_PREF, true)
+    private fun SharedPreferences.fetchDomainPref() = getBoolean(FETCH_DOMAIN_PREF, true)
 
     private var slugMapCache: Map<Int, String>? = null
 
