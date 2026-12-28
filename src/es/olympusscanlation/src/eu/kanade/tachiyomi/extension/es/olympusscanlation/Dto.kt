@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.olympusscanlation
 
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -48,7 +49,7 @@ class MangaDto(
     private val genres: List<FilterDto>? = null,
 ) {
     fun toSManga() = SManga.create().apply {
-        title = name
+        title = name.trim()
         url = id.toString()
         thumbnail_url = cover
     }
@@ -89,7 +90,7 @@ class LatestMangaDto(
     val type: String? = null,
 ) {
     fun toSManga() = SManga.create().apply {
-        title = name
+        title = name.trim()
         url = id.toString()
         thumbnail_url = cover
     }
@@ -101,23 +102,27 @@ class MangaDetailDto(
 )
 
 @Serializable
-class PayloadChapterDto(var data: List<ChapterDto>, val meta: MetaDto)
+class PayloadChapterDto(
+    var data: List<ChapterDto>,
+    val meta: MetaDto,
+)
 
 @Serializable
 class ChapterDto(
     private val id: Int,
     private val name: String,
-    @SerialName("published_at") private val date: String,
+    @SerialName("published_at") private val date: String? = null,
 ) {
-    fun toSChapter(mangaId: String, dateFormat: SimpleDateFormat) = SChapter.create().apply {
-        name = "Capitulo ${this@ChapterDto.name}"
-        url = "$mangaId/$id"
-        date_upload = try {
-            dateFormat.parse(date)!!.time
-        } catch (e: ParseException) {
-            0L
+    fun toSChapter(mangaId: String, dateFormat: SimpleDateFormat) =
+        SChapter.create().apply {
+            name = "Capitulo ${this@ChapterDto.name}"
+            url = "$mangaId/$id"
+            date_upload = try {
+                date?.let { dateFormat.parse(it)?.time } ?: 0L
+            } catch (_: ParseException) {
+                0L
+            }
         }
-    }
 }
 
 @Serializable
@@ -151,7 +156,8 @@ class BookmarksWrapperDto(
     private val data: List<BookmarkDto> = emptyList(),
     val meta: BookmarksMetaDto,
 ) {
-    fun getBookmarks() = data.filter { it.type == "comic" && it.id != null && it.slug != null }
+    fun getBookmarks() =
+        data.filter { it.type == "comic" && it.id != null && it.slug != null }
 }
 
 @Serializable
