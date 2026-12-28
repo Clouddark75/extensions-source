@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.es.olympusscanlation
 
-import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.serialization.Serializable
 import java.text.ParseException
 import java.text.SimpleDateFormat
