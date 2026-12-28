@@ -1,48 +1,122 @@
+
 package eu.kanade.tachiyomi.extension.es.olympusscanlation
 
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.text.ParseException
 import java.text.SimpleDateFormat
 
 @Serializable
-data class MangaDto(
-    val id: String,
-    val title: String,
-    val slug: String,
-    val cover: String? = null,
-    val status: String? = null,
-    val description: String? = null,
-    val genres: List<String>? = null,
+class RankingDto(
+    val data: List<MangaDto>,
+    @SerialName("current_page") private val currentPage: Int,
+    @SerialName("last_page") private val lastPage: Int,
 ) {
-    fun toSManga() = SManga.create().apply {
-        title = this@MangaDto.title
-        url = slug
-        thumbnail_url = cover
-        genre = genres?.joinToString(", ")
-        status = when (this@MangaDto.status?.lowercase()) {
-            "ongoing" -> SManga.ONGOING
-            "on_hiatus" -> SManga.ON_HIATUS
-            "completed" -> SManga.COMPLETED
-            "cancelled" -> SManga.CANCELLED
+    fun hasNextPage() = currentPage < lastPage
+}
+
+@Serializable
+class PayloadSeriesDto(val data: PayloadSeriesDataDto)
+
+@Serializable
+class PayloadSeriesDataDto(
+    val series: SeriesDto,
+)
+
+@Serializable
+class SeriesDto(
+    val data: List<MangaDto>,
+    @SerialName("current_page") private val currentPage: Int,
+    @SerialName("last_page") private val lastPage: Int,
+) {
+    fun hasNextPage() = currentPage < lastPage
+}
+
+@Serializable
+class PayloadMangaDto(val data: List<MangaDto>)
+
+@Serializable
+class MangaDto(
+    val id: Int,
+    val name: String,
+    val slug: String,
+    private val cover: String? = null,
+    val type: String? = null,
+    private val summary: String? = null,
+    private val status: MangaStatusDto? = null,
+    private val genres: List<FilterDto>? = null,
+) {
+    fun toSManga(baseUrl: String) = SManga.create().apply {
+        url = id.toString()
+        title = this@MangaDto.name
+        thumbnail_url = cover?.let { baseUrl.toHttpUrl().resolve(it)?.toString() }
+    }
+
+    fun toSMangaDetails(baseUrl: String) = toSManga(baseUrl).apply {
+        description = summary
+        genre = genres?.map { it.name.trim() }?.joinToString(", ")
+        status = parseStatus()
+    }
+
+    private fun parseStatus(): Int {
+        val mangaStatus = status ?: return SManga.UNKNOWN
+        return when (mangaStatus.id) {
+            1 -> SManga.ONGOING
+            3 -> SManga.ON_HIATUS
+            4 -> SManga.COMPLETED
+            5 -> SManga.CANCELLED
             else -> SManga.UNKNOWN
         }
-        description = this@MangaDto.description
     }
 }
 
 @Serializable
-data class ChapterDto(
-    val id: String,
-    val title: String? = null,
-    val slug: String? = null,
-    val chapter_number: String? = null,
-    val date: String? = null,
+class NewChaptersDto(
+    val data: List<LatestMangaDto>,
+    @SerialName("current_page") private val currentPage: Int,
+    @SerialName("last_page") private val lastPage: Int,
+) {
+    fun hasNextPage() = currentPage < lastPage
+}
+
+@Serializable
+class LatestMangaDto(
+    val id: Int,
+    private val name: String,
+    val slug: String,
+    private val cover: String? = null,
+    val type: String? = null,
+) {
+    fun toSManga(baseUrl: String) = SManga.create().apply {
+        url = id.toString()
+        title = this@LatestMangaDto.name
+        thumbnail_url = cover?.let { baseUrl.toHttpUrl().resolve(it)?.toString() }
+    }
+}
+
+@Serializable
+class MangaDetailDto(
+    val data: MangaDto,
+)
+
+@Serializable
+class PayloadChapterDto(
+    val data: List<ChapterDto>,
+    val meta: MetaDto,
+)
+
+@Serializable
+class ChapterDto(
+    private val id: Int,
+    private val name: String,
+    @SerialName("published_at") private val date: String?,
 ) {
     fun toSChapter(mangaId: String, dateFormat: SimpleDateFormat) = SChapter.create().apply {
-        name = title ?: chapter_number ?: ""
-        url = id
+        name = "Capitulo ${this@ChapterDto.name}"
+        url = "$mangaId/$id"
         date_upload = try {
             date?.let { dateFormat.parse(it)?.time } ?: 0L
         } catch (_: ParseException) {
@@ -52,29 +126,44 @@ data class ChapterDto(
 }
 
 @Serializable
-data class MangaListDto(
-    val data: List<MangaDto> = emptyList(),
+class MetaDto(val total: Int)
+
+@Serializable
+class MangaStatusDto(
+    val id: Int,
 )
 
 @Serializable
-data class ChapterListDto(
-    val data: List<ChapterDto> = emptyList(),
+class GenresStatusesDto(
+    val genres: List<FilterDto>,
+    val statuses: List<FilterDto>,
 )
 
 @Serializable
-data class GenresStatusesDto(
-    val genres: List<String> = emptyList(),
-    val statuses: List<String> = emptyList(),
+class FilterDto(
+    val id: Int,
+    val name: String,
 )
 
 @Serializable
-data class BookmarksDto(
-    val data: List<BookmarkDto> = emptyList(),
+class BookmarksWrapperDto(
+    private val data: List<BookmarkDto> = emptyList(),
+    val meta: BookmarksMetaDto,
 ) {
-    fun getBookmarks() = data.filter { it.manga != null }
+    fun getBookmarks() = data.filter { it.type == "comic" && it.id != null && it.slug != null }
 }
 
 @Serializable
-data class BookmarkDto(
-    val manga: MangaDto? = null,
+class BookmarkDto(
+    val id: Int?,
+    val slug: String?,
+    val type: String?,
 )
+
+@Serializable
+class BookmarksMetaDto(
+    @SerialName("current_page") private val currentPage: Int,
+    @SerialName("last_page") private val lastPage: Int,
+) {
+    fun hasNextPage() = currentPage < lastPage
+}
