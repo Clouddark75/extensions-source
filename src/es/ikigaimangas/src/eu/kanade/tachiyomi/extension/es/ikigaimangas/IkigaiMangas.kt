@@ -35,6 +35,7 @@ import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import rx.Observable
 import java.io.ByteArrayInputStream
@@ -61,7 +62,7 @@ abstract class IkigaiMangas :
             val initClient = network.client
             val headers = super.headersBuilder().build()
             val document = initClient.newCall(
-                GET("https://ikigaimangas.com", headers),
+                GET(DOMAIN_URL, headers),
             ).execute().asJsoup()
 
             val scriptUrl = document
@@ -70,7 +71,7 @@ abstract class IkigaiMangas :
                 ?: return
 
             val script = initClient.newCall(
-                GET("https://ikigaimangas.com/build/$scriptUrl", headers),
+                GET("$DOMAIN_URL/build/$scriptUrl", headers),
             ).execute().body.string()
 
             val domain = script
@@ -165,54 +166,48 @@ abstract class IkigaiMangas :
     override fun popularMangaParse(response: Response): MangasPage {
         val document = response.asJsoup()
 
-        val mangaList = document.select("div.grid > div.card").map { element ->
-            SManga.create().apply {
-                thumbnail_url = element.selectFirst("img")?.attr("abs:src")
-                title = element.selectFirst(".card-body .card-title")!!.text()
-
-                val seriesUrl = element
-                    .selectFirst(".card-actions > a.btn[href]")!!
-                    .attr("href")
-
-                url = seriesUrl
-                    .substringAfterLast("/series/")
-                    .substringBefore("/")
-            }
+        val mangaList = document.select("main div.grid > div.card").map { element ->
+            element.toSManga(
+                element.selectFirst(".card-actions > a.btn[href]")!!,
+            )
         }
 
         return MangasPage(mangaList, false)
     }
 
     override fun latestUpdatesRequest(page: Int): Request {
+        val url = baseUrl.toHttpUrl().newBuilder()
+            .addQueryParameter("pagina", page.toString())
+            .build()
+
         val headers = headersBuilder()
             .enableNsfw(preferences.showNsfwPref)
             .build()
 
-        return GET("$baseUrl/?pagina=$page", headers)
+        return GET(url, headers)
     }
 
     override fun latestUpdatesParse(response: Response): MangasPage {
         val document = response.asJsoup()
 
         val mangaList = document
-            .select("section[aria-labelledby=new-chapters-heading] > ul.grid:last-of-type a.card")
-            .map { element ->
-                SManga.create().apply {
-                    thumbnail_url = element.selectFirst("img")?.attr("abs:src")
-                    title = element.selectFirst(".card-body .card-title")!!.text()
-                    url = element.attr("href")
-                        .substringAfterLast("/series/")
-                        .substringBefore("/")
-                }
-            }
+            .select("section[aria-labelledby=new-chapters-heading] > ul > li > a:not(:has(.ph--push-pin-fill))")
+            .map { it.toSManga() }
 
-        val hasNextPage = document.selectFirst(
-            "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
-        ) != null
-
-        return MangasPage(mangaList, hasNextPage)
+        return MangasPage(mangaList, document.hasNextPage())
     }
 
+    private fun Element.toSManga(link: Element = this): SManga = SManga.create().apply {
+        url = link.absUrl("href").toHttpUrl().pathSegments[1]
+        title = selectFirst("h2, h3")!!.text()
+        thumbnail_url = selectFirst("img")?.absUrl("src")
+    }
+
+    private fun Document.hasNextPage() = selectFirst(
+        "nav[aria-label=Paginación] > a:last-child:not([class*=btn-disabled])",
+    ) != null
+
+    private val seriesLock = Any()
     private var seriesCache: SeriesCatalogue? = null
 
     override fun fetchSearchManga(
@@ -225,11 +220,9 @@ abstract class IkigaiMangas :
                 .filterIsInstance<ContentFilter>()
                 .firstOrNull() ?: ContentFilter()
 
-            val catalogue = seriesCache
-
             return Observable.fromCallable {
-                val series = catalogue ?: getQuerySeriesList()
-                qwikDataParse(query, contentFilter, series, page)
+                val catalogue = getQuerySeriesList()
+                qwikDataParse(query, contentFilter, catalogue, page)
             }
         }
 
@@ -244,8 +237,7 @@ abstract class IkigaiMangas :
         filters: FilterList,
     ): Request {
         val url = "$baseUrl/series/".toHttpUrl().newBuilder()
-
-        url.addQueryParameter("tipos[]", "comic")
+            .addQueryParameter("tipos[]", "comic")
 
         filters.forEach { filter ->
             when (filter) {
@@ -286,15 +278,19 @@ abstract class IkigaiMangas :
         return GET(url.build(), headers)
     }
 
-    private fun getQuerySeriesList(): SeriesCatalogue {
-        fetchDomainUrl()
+    private fun getQuerySeriesList(): SeriesCatalogue = synchronized(seriesLock) {
+        seriesCache ?: fetchQuerySeriesList().also {
+            seriesCache = it
+        }
+    }
 
+    private fun fetchQuerySeriesList(): SeriesCatalogue {
         val home = client.newCall(
             GET(baseUrl, headers),
         ).execute().asJsoup()
 
         val coverBaseUrl = home
-            .selectFirst("a.card img")!!
+            .selectFirst("a[href^=/series/] img")!!
             .absUrl("src")
             .toHttpUrl()
 
@@ -306,7 +302,7 @@ abstract class IkigaiMangas :
         val body = payload.toRequestBody()
 
         val requestHeaders = headersBuilder()
-            .set("Origin", qfuncUrl.scheme + "://" + qfuncUrl.host)
+            .set("Origin", "${qfuncUrl.scheme}://${qfuncUrl.host}")
             .set("Referer", home.location())
             .set("X-QRL", qfunc)
             .set("Content-Type", "application/qwik-json")
@@ -329,9 +325,7 @@ abstract class IkigaiMangas :
             responseBody.parseAs<QwikData>().parseAsList<QwikSeriesDto>()
         }
 
-        return SeriesCatalogue(series, coverBaseUrl).also {
-            seriesCache = it
-        }
+        return SeriesCatalogue(series, coverBaseUrl)
     }
 
     private fun qwikDataParse(
@@ -373,49 +367,46 @@ abstract class IkigaiMangas :
         val document = response.asJsoup()
 
         val mangaList = document
-            .select("section[aria-labelledby=archive-heading] > ul.grid a.card")
-            .map { element ->
-                SManga.create().apply {
-                    thumbnail_url = element.selectFirst("img")?.attr("abs:src")
-                    title = element.selectFirst("h3")!!.text()
-                    url = element.attr("href")
-                        .substringAfterLast("/series/")
-                        .substringBefore("/")
-                }
-            }
+            .select("section[aria-labelledby=archive-heading] > ul > li > a")
+            .map { it.toSManga() }
 
-        val hasNextPage = document.selectFirst(
-            "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
-        ) != null
-
-        return MangasPage(mangaList, hasNextPage)
+        return MangasPage(mangaList, document.hasNextPage())
     }
 
     override fun getMangaUrl(manga: SManga) = "$baseUrl/series/${manga.url}/"
 
-    override fun mangaDetailsRequest(manga: SManga): Request = GET("$baseUrl/series/${manga.url}/", headers)
+    override fun mangaDetailsRequest(manga: SManga): Request {
+        val headers = headersBuilder()
+            .enableNsfw(preferences.showNsfwPref)
+            .build()
+
+        return GET(getMangaUrl(manga), headers)
+    }
 
     override fun mangaDetailsParse(response: Response): SManga {
         val document = response.asJsoup()
+        val mainContent = document.selectFirst("main")!!
 
-        return document.selectFirst("article.card")!!.let { element ->
-            SManga.create().apply {
-                title = element.selectFirst(".card-body .card-title")!!.text()
-                thumbnail_url = element.selectFirst("img")?.attr("abs:src")
-                description = element.selectFirst(".card-body > p")?.text()
+        return SManga.create().apply {
+            title = mainContent.selectFirst("article h1")!!.text()
+            thumbnail_url = mainContent
+                .selectFirst("article img[alt^=Portada]")
+                ?.absUrl("src")
 
-                status = parseStatus(
-                    element.selectFirst("figure > ul a[href*=?estados]")?.text(),
-                )
+            description = mainContent.selectFirst("article h1 ~ p")?.text()
 
-                genre = element
-                    .select(".card-body > ul > li > a[href*=?generos]")
-                    .joinToString { it.text().trim() }
-            }
+            status = parseStatus(
+                mainContent.selectFirst("article a[href*=?estados]")?.text(),
+            )
+
+            genre = mainContent
+                .select("article a[href*=?generos]")
+                .joinToString { it.text() }
         }
     }
 
     private fun parseStatus(status: String?): Int = when (status?.lowercase()) {
+        "abandonada" -> SManga.ON_HIATUS
         "cancelada" -> SManga.CANCELLED
         "completa" -> SManga.COMPLETED
         "en curso" -> SManga.ONGOING
@@ -434,18 +425,14 @@ abstract class IkigaiMangas :
             val document = client.newCall(request).execute().asJsoup()
 
             val chapters = document
-                .select("section.card > ul.grid a.card")
+                .select("section > ul > li > a[href^=/capitulo/]")
                 .map(::chapterFromElement)
 
             if (chapters.isEmpty()) break
 
             chapterList.addAll(chapters)
             page++
-        } while (
-            document.selectFirst(
-                "nav[aria-label=pagination] > a:last-child:not([class*=btn-disabled])",
-            ) != null
-        )
+        } while (document.hasNextPage())
 
         chapterList.toList()
     }
@@ -456,42 +443,49 @@ abstract class IkigaiMangas :
             .addQueryParameter("pagina", page.toString())
             .build()
 
+        val headers = headersBuilder()
+            .enableNsfw(preferences.showNsfwPref)
+            .build()
+
         return GET(url, headers)
     }
 
     private fun chapterFromElement(element: Element): SChapter = SChapter.create().apply {
-        setUrlWithoutDomain(element.attr("abs:href"))
-        name = element.selectFirst(".card-body .card-title")!!.text()
+        setUrlWithoutDomain(element.absUrl("href"))
+        name = element.selectFirst("h3")!!.text()
 
         val dateString = element
             .selectFirst("time")
             ?.attr("datetime")
-            ?.substringBeforeLast("(")
+            ?.substringBefore(" (")
             ?.trim()
 
         date_upload = dateFormat.tryParse(dateString)
     }
 
     override fun pageListRequest(chapter: SChapter): Request = GET(
-        baseUrl + chapter.url,
+        getChapterUrl(chapter),
         headersBuilder()
             .enableNsfw(preferences.showNsfwPref)
             .build(),
     )
 
     override fun pageListParse(response: Response): List<Page> {
-        val request = response.request
         var document = response.asJsoup()
 
-        document.selectFirst("button > span:contains(permitir nsfw)")?.let {
-            val newRequest = request.newBuilder()
-                .enableNsfw(true)
-                .build()
+        if (document.selectFirst(LOCKED_PAGES_AREA) != null) {
+            requestReaderPass(response.request.url.toString())
 
-            document = client.newCall(newRequest).execute().asJsoup()
+            document = client.newCall(
+                response.request.newBuilder().build(),
+            ).execute().asJsoup()
+
+            if (document.selectFirst(LOCKED_PAGES_AREA) != null) {
+                throw Exception(LOCKED_PAGES_ERROR)
+            }
         }
 
-        return document.select("section div > img")
+        return document.select("main img[alt^=Página]")
             .filterNot { element ->
                 val imageName = element.attr("abs:src")
                     .substringBefore("?")
@@ -506,9 +500,100 @@ abstract class IkigaiMangas :
             .mapIndexed { i, element ->
                 Page(
                     i,
-                    imageUrl = element.attr("abs:src"),
+                    imageUrl = element.absUrl("src"),
                 )
             }
+    }
+
+    private fun requestReaderPass(url: String) {
+        val latch = CountDownLatch(1)
+        val handler = Handler(Looper.getMainLooper())
+        val result = AtomicReference<Exception?>(null)
+
+        var webView: WebView? = null
+        var pollRunnable: Runnable? = null
+
+        handler.post {
+            webView = WebView(applicationContext).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.blockNetworkImage = true
+                settings.userAgentString = headers["User-Agent"]
+
+                webViewClient = object : WebViewClient() {
+                    override fun shouldInterceptRequest(
+                        view: WebView,
+                        request: WebResourceRequest,
+                    ): WebResourceResponse? {
+                        if (request.url.host == AD_HOST) {
+                            return WebResourceResponse(null, null, null)
+                        }
+
+                        return super.shouldInterceptRequest(view, request)
+                    }
+
+                    override fun onPageFinished(
+                        view: WebView,
+                        loadedUrl: String,
+                    ) {
+                        super.onPageFinished(view, loadedUrl)
+
+                        val runnable = object : Runnable {
+                            override fun run() {
+                                view.evaluateJavascript(
+                                    """
+                                        (() => {
+                                            if (document.readyState === "loading") return "loading";
+                                            if (!document.querySelector("main")) {
+                                                return window._cf_chl_opt ? "challenge" : "loading";
+                                            }
+                                            const rest = document.querySelector("$LOCKED_PAGES_AREA");
+                                            if (!rest) return "unlocked";
+                                            return rest.querySelector(".loading-spinner")
+                                                ? "loading"
+                                                : "check";
+                                        })()
+                                    """.trimIndent(),
+                                ) { state ->
+                                    when (state) {
+                                        "\"unlocked\"" -> latch.countDown()
+                                        "\"challenge\"" -> {
+                                            result.set(Exception(LOCKED_PAGES_ERROR))
+                                            latch.countDown()
+                                        }
+                                        "\"check\"" -> {
+                                            result.set(Exception(LOCKED_PAGES_ERROR))
+                                            latch.countDown()
+                                        }
+                                        else -> handler.postDelayed(this, 500)
+                                    }
+                                }
+                            }
+                        }
+
+                        pollRunnable = runnable
+                        handler.post(runnable)
+                    }
+                }
+
+                loadUrl(url)
+            }
+        }
+
+        val completed = latch.await(60, TimeUnit.SECONDS)
+
+        handler.post {
+            pollRunnable?.let(handler::removeCallbacks)
+            webView?.stopLoading()
+            webView?.destroy()
+            webView = null
+        }
+
+        if (!completed) {
+            throw Exception(LOCKED_PAGES_ERROR)
+        }
+
+        result.get()?.let { throw it }
     }
 
     override fun imageRequest(page: Page): Request {
@@ -675,11 +760,15 @@ abstract class IkigaiMangas :
     private fun Request.Builder.enableNsfw(flag: Boolean) = this.header(ENABLE_NSFW_HEADER, flag.toString())
 
     companion object {
+        private const val DOMAIN_URL = "https://ikigaimangas.com"
         private const val SHOW_NSFW_PREF = "pref_show_nsfw"
         private const val BASE_URL_PREF = "overrideBaseUrl"
         private const val FETCH_DOMAIN_PREF = "fetchDomain"
         private const val PAGE_SIZE = 20
         private const val ENABLE_NSFW_HEADER = "X-Add-Nsfw-Cookie"
+        private const val LOCKED_PAGES_AREA = "section[aria-label='Resto del capítulo']"
+        private const val AD_HOST = "securepubads.g.doubleclick.net"
+        private const val LOCKED_PAGES_ERROR = "Abre la serie en WebView, entra al capítulo y pulsa Continuar"
 
         private val DIACRITICS_REGEX = Regex("""\p{Mn}+""")
     }
