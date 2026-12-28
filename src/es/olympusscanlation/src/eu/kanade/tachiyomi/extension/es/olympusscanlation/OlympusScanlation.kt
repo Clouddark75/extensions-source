@@ -357,7 +357,7 @@ abstract class OlympusScanlation :
         return pages
     }
 
-    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()()
+    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 
     // Preferences
 
