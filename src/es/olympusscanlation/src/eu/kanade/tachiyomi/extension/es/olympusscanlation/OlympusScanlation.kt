@@ -1,3 +1,4 @@
+
 package eu.kanade.tachiyomi.extension.es.olympusscanlation
 
 import android.content.SharedPreferences
@@ -17,6 +18,7 @@ import keiyoushi.utils.getPreferences
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.toJsonString
 import kotlinx.serialization.SerializationException
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
 import rx.Observable
@@ -29,25 +31,9 @@ abstract class OlympusScanlation :
     HttpSource(),
     ConfigurableSource {
 
-    private fun fetchedDomainUrl() {
-        if (!preferences.fetchDomainPref()) return
-        try {
-            val initClient = network.client
-            val headers = super.headersBuilder().build()
-            val document = initClient.newCall(GET("https://olympus.pages.dev", headers)).execute().asJsoup()
-            val domain = document.selectFirst("meta[property=og:url]")?.attr("content")
-                ?: return
-            val host = initClient.newCall(GET(domain, headers)).execute().request.url.host
-            val newDomain = "https://$host"
-            preferences.edit().putString(BASE_URL_PREF, newDomain).apply()
-        } catch (_: Exception) {
-            return
-        }
-    }
-
-    override val supportsLatest: Boolean = true
-
     private val preferences = getPreferences()
+
+    override val supportsLatest = true
 
     override val client by lazy {
         fetchedDomainUrl()
@@ -57,7 +43,40 @@ abstract class OlympusScanlation :
     override fun headersBuilder() = super.headersBuilder()
         .add("Referer", "$baseUrl/")
 
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", Locale.US).apply {
+    private fun fetchedDomainUrl() {
+        if (!preferences.fetchDomainPref()) return
+
+        try {
+            val initClient = network.client
+            val headers = super.headersBuilder().build()
+
+            val document = initClient.newCall(
+                GET("https://olympus.pages.dev", headers),
+            ).execute().asJsoup()
+
+            val domain = document.selectFirst("meta[property=og:url]")
+                ?.attr("content")
+                ?.takeIf { it.isNotBlank() }
+                ?: return
+
+            val host = initClient.newCall(
+                GET(domain, headers),
+            ).execute().request.url.host
+
+            val newDomain = "https://$host"
+
+            preferences.edit()
+                .putString(BASE_URL_PREF, newDomain)
+                .apply()
+        } catch (_: Exception) {
+            return
+        }
+    }
+
+    private val dateFormat = SimpleDateFormat(
+        "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
+        Locale.US,
+    ).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
@@ -71,83 +90,167 @@ abstract class OlympusScanlation :
     private fun fetchSeriesList() {
         val now = System.currentTimeMillis()
 
-        if (seriesList.isNotEmpty() && (now - lastFetchTime) < CACHE_DURATION_MS) {
+        if (seriesList.isNotEmpty() &&
+            now - lastFetchTime < CACHE_DURATION_MS
+        ) {
             return
         }
 
-        val result = client.newCall(GET("$baseUrl/api/series/list")).execute()
+        val result = client.newCall(
+            GET("$baseUrl/api/series/list", headers),
+        ).execute()
+
         if (!result.isSuccessful) {
             throw Exception("Failed to fetch series list: HTTP ${result.code}")
         }
 
         val series = result.parseAs<PayloadMangaDto>()
 
-        val comics = series.data.asSequence()
-            .filter { it.type == "comic" }
-            .toList()
+        val comics = series.data.filter { it.type == "comic" }
 
         seriesList = comics
         lastFetchTime = now
 
-        val newSlugMap = comics.associate { it.id to it.slug }
-
-        preferences.slugMap += newSlugMap
+        preferences.slugMap += comics.associate { it.id to it.slug }
     }
+
+    // Popular manga
 
     override fun fetchPopularManga(page: Int): Observable<MangasPage> {
         fetchSeriesList()
         return super.fetchPopularManga(page)
     }
 
-    override fun popularMangaRequest(page: Int): Request = GET("$baseUrl/api/rankings?page=$page&period=total_ranking", headers)
+    override fun popularMangaRequest(page: Int): Request =
+        GET(
+            "$baseUrl/api/rankings?page=$page&period=total_ranking",
+            headers,
+        )
 
     override fun popularMangaParse(response: Response): MangasPage {
         val result = response.parseAs<RankingDto>()
         val slugMap = preferences.slugMap.toMutableMap()
+
         val mangaList = result.data
             .filter { it.type == "comic" }
             .map {
                 slugMap[it.id] = it.slug
                 it.toSManga()
             }
+
         preferences.slugMap = slugMap
-        return MangasPage(mangaList, hasNextPage = result.hasNextPage())
+
+        return MangasPage(
+            mangaList,
+            hasNextPage = result.hasNextPage(),
+        )
     }
+
+    // Latest updates
 
     override fun fetchLatestUpdates(page: Int): Observable<MangasPage> {
         fetchSeriesList()
         return super.fetchLatestUpdates(page)
     }
 
-    override fun latestUpdatesRequest(page: Int): Request = GET("$baseUrl/api/new-chapters?page=$page", headers)
+    override fun latestUpdatesRequest(page: Int): Request =
+        GET("$baseUrl/api/new-chapters?page=$page", headers)
 
     override fun latestUpdatesParse(response: Response): MangasPage {
         val result = response.parseAs<NewChaptersDto>()
         val slugMap = preferences.slugMap.toMutableMap()
-        val mangaList = result.data.filter { it.type == "comic" }
+
+        val mangaList = result.data
+            .filter { it.type == "comic" }
             .map {
                 slugMap[it.id] = it.slug
                 it.toSManga()
             }
+
         preferences.slugMap = slugMap
+
         return MangasPage(mangaList, result.hasNextPage())
     }
 
-    override fun fetchSearchManga(page: Int, query: String, filters: FilterList): Observable<MangasPage> {
+    // Search
+
+    override fun fetchSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): Observable<MangasPage> {
         fetchSeriesList()
-        return Observable.just(parseSearchManga(page, query))
+
+        if (query.isNotBlank()) {
+            return Observable.just(parseSearchManga(page, query))
+        }
+
+        return super.fetchSearchManga(page, query, filters)
     }
 
     private fun parseSearchManga(page: Int, query: String): MangasPage {
-        val filteredList = seriesList.filter { it.name.contains(query, ignoreCase = true) }
-        val paginatedList = filteredList.drop((page - 1) * 20).take(20)
+        val filteredList = seriesList.filter {
+            it.name.contains(query, ignoreCase = true)
+        }
+
+        val paginatedList = filteredList
+            .drop((page - 1) * 20)
+            .take(20)
+
         val hasNextPage = page * 20 < filteredList.size
-        return MangasPage(paginatedList.map { it.toSManga() }, hasNextPage)
+
+        return MangasPage(
+            paginatedList.map { it.toSManga() },
+            hasNextPage,
+        )
     }
 
-    override fun searchMangaRequest(page: Int, query: String, filters: FilterList) = throw UnsupportedOperationException()
+    override fun searchMangaRequest(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): Request {
+        val statusId = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.id
 
-    override fun searchMangaParse(response: Response) = throw UnsupportedOperationException()
+        val genreId = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.id
+
+        val url = "$baseUrl/api/series?page=$page&type=comic"
+            .toHttpUrl()
+            .newBuilder()
+            .apply {
+                genreId?.let {
+                    addQueryParameter("genres", it.toString())
+                }
+                statusId?.let {
+                    addQueryParameter("status", it.toString())
+                }
+            }
+            .build()
+
+        return GET(url.toString(), headers)
+    }
+
+    override fun searchMangaParse(response: Response): MangasPage {
+        val result = response.parseAs<PayloadSeriesDto>().data.series
+
+        val slugMap = preferences.slugMap.toMutableMap()
+
+        val mangaList = result.data.map {
+            slugMap[it.id] = it.slug
+            it.toSManga()
+        }
+
+        preferences.slugMap = slugMap
+
+        return MangasPage(
+            mangaList,
+            result.hasNextPage(),
+        )
+    }
+
+    // Manga details
 
     override fun getMangaUrl(manga: SManga): String {
         val slug = preferences.slugMap[manga.url.toInt()]!!
@@ -161,9 +264,9 @@ abstract class OlympusScanlation :
 
     override fun mangaDetailsRequest(manga: SManga): Request {
         val slug = preferences.slugMap[manga.url.toInt()]!!
-
         val apiUrl = "$baseUrl/api/series/$slug?type=comic"
-        return GET(url = apiUrl, headers = headers)
+
+        return GET(apiUrl, headers)
     }
 
     override fun mangaDetailsParse(response: Response): SManga {
@@ -171,11 +274,14 @@ abstract class OlympusScanlation :
         return result.data.toSMangaDetails()
     }
 
+    // Chapters
+
     override fun getChapterUrl(chapter: SChapter): String {
         val mangaId = chapter.url.substringBefore("/")
-        val chapterId = chapter.url.substringAfter("/")
+        val chapterNumber = chapter.name.removePrefix("Capitulo ")
         val mangaSlug = preferences.slugMap[mangaId.toInt()]!!
-        return "$baseUrl/capitulo/$chapterId/comic-$mangaSlug"
+
+        return "$baseUrl/series/comic-$mangaSlug/capitulo/$chapterNumber"
     }
 
     override fun fetchChapterList(manga: SManga): Observable<List<SChapter>> {
@@ -190,46 +296,74 @@ abstract class OlympusScanlation :
         return paginatedChapterListRequest(mangaSlug, mangaId, 1)
     }
 
-    private fun paginatedChapterListRequest(mangaSlug: String, mangaId: String, page: Int): Request = GET(
+    private fun paginatedChapterListRequest(
+        mangaSlug: String,
+        mangaId: String,
+        page: Int,
+    ): Request = GET(
         url = "$baseUrl/api/series/$mangaSlug/chapters?page=$page&direction=desc&type=comic#$mangaId",
         headers = headers,
     )
 
     override fun chapterListParse(response: Response): List<SChapter> {
         val mangaId = response.request.url.fragment ?: ""
+
         val slug = response.request.url.toString()
             .substringAfter("/series/")
             .substringBefore("/chapters")
 
         val data = response.parseAs<PayloadChapterDto>()
-        var resultSize = data.data.size
+        val result = data.data.toMutableList()
+
         var page = 2
-        while (data.meta.total > resultSize) {
-            val newRequest = paginatedChapterListRequest(slug, mangaId, page)
+
+        while (data.meta.total > result.size) {
+            val newRequest = paginatedChapterListRequest(
+                slug,
+                mangaId,
+                page,
+            )
+
             val newResponse = client.newCall(newRequest).execute()
             val newData = newResponse.parseAs<PayloadChapterDto>()
-            data.data += newData.data
-            resultSize += newData.data.size
-            page += 1
+
+            if (newData.data.isEmpty()) break
+
+            result += newData.data
+            page++
         }
-        return data.data.map { it.toSChapter(mangaId, dateFormat) }
+
+        return result.map {
+            it.toSChapter(mangaId, dateFormat)
+        }
     }
+
+    // Pages
 
     override fun pageListRequest(chapter: SChapter): Request {
         val mangaId = chapter.url.substringBefore("/")
         val mangaSlug = preferences.slugMap[mangaId.toInt()]!!
 
-        // The endpoint is keyed by chapter number, not id
         val chapterNumber = chapter.name.removePrefix("Capitulo ")
 
-        return GET("$baseUrl/api/capitulo/$mangaSlug/$chapterNumber?type=comic")
+        return GET(
+            "$baseUrl/api/capitulo/$mangaSlug/$chapterNumber?type=comic",
+            headers,
+        )
     }
 
-    override fun pageListParse(response: Response): List<Page> = response.parseAs<PayloadPagesDto>().chapter.pages.mapIndexed { i, img ->
-        Page(i, imageUrl = img)
+    override fun pageListParse(response: Response): List<Page> {
+        val result = response.parseAs<PayloadPagesDto>()
+
+        return result.chapter.pages.mapIndexed { index, image ->
+            Page(index, imageUrl = image)
+        }
     }
 
-    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
+    override fun imageUrlParse(response: Response): String =
+        throw UnsupportedOperationException()
+
+    // Preferences
 
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
         SwitchPreferenceCompat(screen.context).apply {
@@ -237,21 +371,28 @@ abstract class OlympusScanlation :
             title = "Buscar dominio automáticamente"
             summary = "Intenta buscar el dominio automáticamente al abrir la fuente."
             setDefaultValue(true)
-        }.also { screen.addPreference(it) }
+        }.also {
+            screen.addPreference(it)
+        }
     }
 
-    private fun SharedPreferences.fetchDomainPref() = getBoolean(FETCH_DOMAIN_PREF, true)
+    private fun SharedPreferences.fetchDomainPref() =
+        getBoolean(FETCH_DOMAIN_PREF, true)
 
     private var slugMapCache: Map<Int, String>? = null
+
     private var SharedPreferences.slugMap: Map<Int, String>
         get() {
             slugMapCache?.let { return it }
+
             val json = getString(SLUG_MAP, "{}")!!
+
             slugMapCache = try {
                 json.parseAs<Map<Int, String>>()
             } catch (_: SerializationException) {
                 emptyMap()
             }
+
             return slugMapCache!!
         }
         set(map) {
@@ -265,6 +406,6 @@ abstract class OlympusScanlation :
 
         private const val SLUG_MAP = "slugMap"
 
-        private const val CACHE_DURATION_MS = 60 * 60 * 1000L // 1 hour
+        private const val CACHE_DURATION_MS = 60 * 60 * 1000L
     }
 }
