@@ -176,7 +176,10 @@ abstract class IkigaiMangas :
     }
 
     override fun latestUpdatesRequest(page: Int): Request {
-        val url = baseUrl.toHttpUrl().newBuilder()
+        val url = "$baseUrl/series/".toHttpUrl().newBuilder()
+            .addQueryParameter("tipos[]", "comic")
+            .addQueryParameter("ordenar", "last_chapter_date")
+            .addQueryParameter("direccion", "desc")
             .addQueryParameter("pagina", page.toString())
             .build()
 
@@ -191,7 +194,7 @@ abstract class IkigaiMangas :
         val document = response.asJsoup()
 
         val mangaList = document
-            .select("section[aria-labelledby=new-chapters-heading] > ul > li > a:not(:has(.ph--push-pin-fill))")
+            .select("section[aria-labelledby=archive-heading] > ul > li > a")
             .map { it.toSManga() }
 
         return MangasPage(mangaList, document.hasNextPage())
