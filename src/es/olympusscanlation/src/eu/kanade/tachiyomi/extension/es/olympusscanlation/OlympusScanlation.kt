@@ -340,8 +340,21 @@ abstract class OlympusScanlation :
 
     override fun pageListRequest(chapter: SChapter): Request = GET(getChapterUrl(chapter), headers)
 
-    override fun pageListParse(response: Response): List<Page> = response.asJsoup().select("main.strip div.panel > img").mapIndexed { index, image ->
-        Page(index, imageUrl = image.absUrl("src"))
+    override fun pageListParse(response: Response): List<Page> {
+        val document = response.asJsoup()
+        val images = document.select("main.strip div.panel > img")
+        val pages = mutableListOf<Page>()
+
+        for (index in 0 until images.size) {
+            pages.add(
+                Page(
+                    index,
+                    imageUrl = images[index].absUrl("src"),
+                ),
+            )
+        }
+
+        return pages
     }
 
     override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()()
