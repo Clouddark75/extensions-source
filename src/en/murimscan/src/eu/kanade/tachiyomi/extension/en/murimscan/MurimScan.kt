@@ -346,7 +346,24 @@ class MurimScan :
             val contentType = response.body.contentType()
             val bytes = response.body.bytes()
 
-            val offset = findWebpOffset(bytes)
+            // Capítulo 132: prefijo calculado a partir del nombre del archivo.
+            val calculatedOffset = if (
+                request.url.encodedPath.contains("/Nocrip132/")
+            ) {
+                findNocrip132Offset(request.url.encodedPath)
+            } else {
+                -1
+            }
+
+            // Si el cálculo específico no coincide, se conserva la detección RIFF.
+            val offset = if (
+                calculatedOffset >= 0 &&
+                isWebpAt(bytes, calculatedOffset)
+            ) {
+                calculatedOffset
+            } else {
+                findWebpOffset(bytes)
+            }
 
             if (offset < 0) {
                 return response.newBuilder()
@@ -362,20 +379,35 @@ class MurimScan :
         }
     }
 
+    private fun findNocrip132Offset(path: String): Int {
+        val filename = path.substringAfterLast("/")
+        val name = filename.substringBeforeLast(".")
+
+        if (name.isBlank() || name == filename) return -1
+
+        val sum = name.sumOf { it.code }
+
+        return (sum % 30) + 10
+    }
+
+    private fun isWebpAt(bytes: ByteArray, offset: Int): Boolean {
+        if (offset < 0 || offset + 12 > bytes.size) return false
+
+        return bytes[offset] == 'R'.code.toByte() &&
+            bytes[offset + 1] == 'I'.code.toByte() &&
+            bytes[offset + 2] == 'F'.code.toByte() &&
+            bytes[offset + 3] == 'F'.code.toByte() &&
+            bytes[offset + 8] == 'W'.code.toByte() &&
+            bytes[offset + 9] == 'E'.code.toByte() &&
+            bytes[offset + 10] == 'B'.code.toByte() &&
+            bytes[offset + 11] == 'P'.code.toByte()
+    }
+
     private fun findWebpOffset(bytes: ByteArray): Int {
         val limit = minOf(bytes.size - 12, 512)
 
         for (index in 0..limit) {
-            if (
-                bytes[index] == 'R'.code.toByte() &&
-                bytes[index + 1] == 'I'.code.toByte() &&
-                bytes[index + 2] == 'F'.code.toByte() &&
-                bytes[index + 3] == 'F'.code.toByte() &&
-                bytes[index + 8] == 'W'.code.toByte() &&
-                bytes[index + 9] == 'E'.code.toByte() &&
-                bytes[index + 10] == 'B'.code.toByte() &&
-                bytes[index + 11] == 'P'.code.toByte()
-            ) {
+            if (isWebpAt(bytes, index)) {
                 return index
             }
         }
