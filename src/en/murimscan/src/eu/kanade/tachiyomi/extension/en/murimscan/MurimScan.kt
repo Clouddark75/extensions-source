@@ -264,7 +264,7 @@ class MurimScan :
             Page(
                 index,
                 "zeistmanga://$chapterId/$pageNumber",
-                "zeistmanga-page://$pageNumber",
+                "zeistmanga-page://$chapterId/$pageNumber",
             )
         }
     }
@@ -455,9 +455,7 @@ class MurimScan :
 
             val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
-            throw Exception(
-                "DEBUG ZEIST: chapter=$chapterId, page=$pageNumber, url=$url",
-            )
+            return GET(url, headers)
         }
 
         if (imageUrl.startsWith("lexthor://")) {
