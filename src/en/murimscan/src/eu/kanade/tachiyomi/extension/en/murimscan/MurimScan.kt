@@ -161,7 +161,11 @@ class MurimScan :
         // Lector DAT ofuscado: reconstruye las URLs sin ejecutar JavaScript.
         extractObfuscatedDatPages(document)
             ?.takeIf { it.isNotEmpty() }
-            ?.let { return datPageList(it.joinToString(",")) }
+            ?.let { urls ->
+                return urls.mapIndexed { index, url ->
+                    Page(index, url, url)
+                }
+            }
 
         // Lector Lexthor.
         document.selectFirst("#lector-manhua[data-cap]")
