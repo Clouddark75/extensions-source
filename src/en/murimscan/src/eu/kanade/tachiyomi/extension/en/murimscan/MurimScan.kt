@@ -354,6 +354,42 @@ class MurimScan :
         return null
     }
 
+    private fun extractChapter132DatPages(document: Document): List<String> {
+        val script = document.select("script")
+            .firstOrNull { it.data().contains("var x=") }
+            ?.data()
+            ?: return emptyList()
+
+        val array = Regex(
+            """var\s+x\s*=\s*\[(.*?)\]\s*,\s*v\s*=""",
+            RegexOption.DOT_MATCHES_ALL,
+        ).find(script)?.groupValues?.get(1)
+            ?: return emptyList()
+
+        val groupRegex = Regex("""\[([^\[\]]*)\]""")
+        val fragmentRegex = Regex("""'([^']*)'""")
+
+        return groupRegex.findAll(array).mapNotNull { group ->
+            val encoded = fragmentRegex.findAll(group.groupValues[1])
+                .map { it.groupValues[1] }
+                .joinToString("")
+
+            if (encoded.isBlank()) {
+                return@mapNotNull null
+            }
+
+            try {
+                Base64.decode(encoded, Base64.DEFAULT)
+                    .toString(Charsets.UTF_8)
+                    .takeIf {
+                        it.startsWith("https://") && it.endsWith(".dat")
+                    }
+            } catch (_: Exception) {
+                null
+            }
+        }.toList()
+    }
+
     private fun fetchLexthorToken(cap: String): LexthorToken {
         val url = "$lexthorBaseUrl/token".toHttpUrl()
             .newBuilder()
