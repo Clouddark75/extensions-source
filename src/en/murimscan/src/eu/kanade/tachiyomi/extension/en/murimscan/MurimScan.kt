@@ -851,7 +851,25 @@ class MurimScan :
         val CONTENT_URL_REGEX = Regex(
             """content\s*:\s*url\(['"]?(.*?)['"]?\)""",
         )
+        val EVAL_REGEX = Regex(
+            """eval\s*\(\s*("(?:\\.|[^"\\])*")\s*\)""",
+        )
 
+        val HEX_ESCAPE_REGEX = Regex(
+            """\\x([0-9a-fA-F]{2})""",
+        )
+
+        val CLAVE_REGEX = Regex(
+            """var\s+CLAVE\s*=\s*(\d+)""",
+        )
+
+        val DATA_REGEX = Regex(
+            """var\s+d\s*=\s*(\{[\s\S]*?\})\s*;""",
+        )
+
+        val MAP_REGEX = Regex(
+            """var\s+mapa\s*=\s*(\[[\s\S]*?\])\s*;""",
+        )
         val POSITION_REGEX = Regex("""pos-(\d+)""")
     }
 }
