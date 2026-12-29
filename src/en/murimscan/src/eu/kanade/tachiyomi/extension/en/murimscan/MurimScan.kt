@@ -289,20 +289,23 @@ class MurimScan :
     }
 
     override fun imageRequest(page: Page): Request {
+        val imageUrl = page.imageUrl
+            ?.takeIf { it.isNotBlank() }
+            ?: throw Exception("No se encontró la URL de la imagen")
+
         if (page.url.startsWith("zeistmanga://")) {
             val chapterId = page.url.removePrefix("zeistmanga://")
-            val pageNumber = page.imageUrl
-                ?.removePrefix("zeistmanga-page://")
-                ?: throw Exception("Número de página ZeistManga inválido")
+            val pageNumber = imageUrl
+                .removePrefix("zeistmanga-page://")
 
             val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
             return GET(url, headers)
         }
 
-        if (page.imageUrl?.startsWith("lexthor://") == true) {
+        if (imageUrl.startsWith("lexthor://")) {
             val cap = page.url
-            val pageNumber = page.imageUrl
+            val pageNumber = imageUrl
                 .removePrefix("lexthor://")
                 .toIntOrNull()
                 ?: throw Exception("Número de página Lexthor inválido")
@@ -323,6 +326,9 @@ class MurimScan :
 
             return GET(url, headers)
         }
+
+        return GET(imageUrl, headers)
+    }
 
         val imageUrl = page.imageUrl
             ?.takeIf { it.isNotBlank() }
