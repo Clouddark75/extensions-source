@@ -26,7 +26,7 @@ abstract class ZeistManga(
 
     override val supportsLatest = true
 
-    override val client = network.cloudflareClient
+    override open val client = network.cloudflareClient
 
     protected val json: Json by injectLazy()
 
