@@ -130,9 +130,22 @@ class MurimScan :
             entries.forEach { entry ->
                 val labels = entry.category.orEmpty().map { it.term }
 
-                if ("Chapter" in labels && series in labels) {
-                    chapters.add(entry.toSChapter(baseUrl))
+                if ("Chapter" !in labels || series !in labels) {
+                    return@forEach
                 }
+
+                val chapterUrl = entry.url.orEmpty()
+                    .firstOrNull { it.rel == "alternate" }
+                    ?.href
+                    ?: return@forEach
+
+                // Conservamos el nombre y la fecha del conversor original.
+                val chapter = entry.toSChapter(baseUrl)
+
+                // Asignamos explícitamente el enlace original de Blogger.
+                chapter.url = chapterUrl.removePrefix(baseUrl)
+
+                chapters.add(chapter)
             }
 
             if (entries.size < 100) break
@@ -142,7 +155,6 @@ class MurimScan :
 
         return chapters.distinctBy { it.url }
     }
-
     override fun pageListParse(response: Response): List<Page> {
         val document = response.asJsoup()
 
