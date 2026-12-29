@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.util.Base64
 import eu.kanade.tachiyomi.multisrc.zeistmanga.ZeistManga
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -21,6 +22,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.jsoup.nodes.Document
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -31,8 +33,12 @@ class MurimScan :
         "es",
     ) {
 
+    private val zeistApiUrl = "https://zeistmanga-api.krausvader93.workers.dev"
+    private val lexthorBaseUrl = "https://lexthor.zynixxv1.online"
+
     override val client = super.client.newBuilder()
         .addInterceptor(LexthorImageInterceptor())
+        .addInterceptor(ZeistDatImageInterceptor())
         .build()
 
     override val popularMangaSelector = ".PopularPosts article"
@@ -48,8 +54,6 @@ class MurimScan :
 
     override val hasFilters = true
 
-    private val lexthorBaseUrl = "https://lexthor.zynixxv1.online"
-
     private val lexthorJson = Json {
         ignoreUnknownKeys = true
     }
@@ -62,13 +66,26 @@ class MurimScan :
         val traza: String? = null,
     )
 
+    @Serializable
+    private data class ZeistManifest(
+        val pages: List<ZeistManifestPage>,
+    )
+
+    @Serializable
+    private data class ZeistManifestPage(
+        val file: String,
+        val mime: String,
+        val iv: String,
+    )
+
     private val tokenCache = ConcurrentHashMap<String, LexthorToken>()
 
-    override fun popularMangaParse(response: Response): MangasPage = super.popularMangaParse(response).apply {
-        mangas.forEach {
-            it.url = it.url.substringBefore("?")
+    override fun popularMangaParse(response: Response): MangasPage =
+        super.popularMangaParse(response).apply {
+            mangas.forEach {
+                it.url = it.url.substringBefore("?")
+            }
         }
-    }
 
     override fun getChapterFeedUrl(doc: Document): String = apiUrl("Chapter")
         .addQueryParameter("orderby", "published")
@@ -128,28 +145,115 @@ class MurimScan :
     override fun pageListParse(response: Response): List<Page> {
         val document = response.asJsoup()
 
-        val reader = document.selectFirst("#lector-manhua")
-            ?: throw Exception("No se encontró el lector Lexthor")
+        // Lector ZeistManga v6.2.1.
+        document.selectFirst(".zm-chapter[data-id]")
+            ?.attr("data-id")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { return zeistPageList(it) }
 
-        val cap = reader.attr("data-cap")
-            .takeIf { it.isNotBlank() }
-            ?: throw Exception("No se encontró el identificador del capítulo")
+        // Lector antiguo: imágenes WebP almacenadas como archivos DAT.
+        document.selectFirst("#manhua-canvas-container[data-pages]")
+            ?.attr("data-pages")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { return datPageList(it) }
 
-        val pageCount = reader.attr("data-paginas").toIntOrNull()
-            ?: throw Exception("Número de páginas inválido")
+        // Lector Lexthor.
+        document.selectFirst("#lector-manhua[data-cap]")
+            ?.let { reader ->
+                val cap = reader.attr("data-cap")
+                    .takeIf { it.isNotBlank() }
+                    ?: throw Exception("No se encontró el identificador del capítulo")
 
-        if (pageCount <= 0) {
-            throw Exception("El capítulo no contiene páginas")
+                val pageCount = reader.attr("data-paginas").toIntOrNull()
+                    ?: throw Exception("Número de páginas inválido")
+
+                if (pageCount <= 0) {
+                    throw Exception("El capítulo no contiene páginas")
+                }
+
+                tokenCache[cap] = fetchLexthorToken(cap)
+
+                return (1..pageCount).map { page ->
+                    Page(
+                        page - 1,
+                        cap,
+                        "lexthor://$page",
+                    )
+                }
+            }
+
+        // Lector directo: WebP dentro de content:url().
+        val images = document.select(".manga-grid img.manga-page")
+
+        if (images.isNotEmpty()) {
+            val pages = images.mapIndexedNotNull { index, image ->
+                val style = image.attr("style")
+                val imageUrl = CONTENT_URL_REGEX.find(style)
+                    ?.groupValues
+                    ?.get(1)
+                    ?: return@mapIndexedNotNull null
+
+                val position = POSITION_REGEX.find(image.className())
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toIntOrNull()
+                    ?: index + 1
+
+                position to imageUrl
+            }.sortedBy { it.first }
+
+            if (pages.isNotEmpty()) {
+                return pages.mapIndexed { index, (_, url) ->
+                    Page(index, url, url)
+                }
+            }
         }
 
-        tokenCache[cap] = fetchLexthorToken(cap)
+        throw Exception("No se reconoció el formato del lector")
+    }
 
-        return (1..pageCount).map { page ->
+    private fun zeistPageList(chapterId: String): List<Page> {
+        val url = "$zeistApiUrl/manifest/$chapterId".toHttpUrl()
+
+        val manifest = client.newCall(GET(url, headers)).execute().use {
+            if (!it.isSuccessful) {
+                throw Exception("Error obteniendo manifiesto ZeistManga: ${it.code}")
+            }
+
+            lexthorJson.decodeFromString<ZeistManifest>(it.body.string())
+        }
+
+        if (manifest.pages.isEmpty()) {
+            throw Exception("El manifiesto ZeistManga no contiene páginas")
+        }
+
+        return manifest.pages.mapIndexed { index, _ ->
+            val pageNumber = (index + 1).toString().padStart(3, '0')
+
             Page(
-                page - 1,
-                cap,
-                "lexthor://$page",
+                index,
+                "zeistmanga://$chapterId",
+                "zeistmanga-page://$pageNumber",
             )
+        }
+    }
+
+    private fun datPageList(encodedPages: String): List<Page> {
+        val urls = encodedPages.split(",").mapNotNull { encoded ->
+            runCatching {
+                String(
+                    Base64.decode(encoded.trim(), Base64.DEFAULT),
+                    Charsets.UTF_8,
+                )
+            }.getOrNull()?.takeIf { it.startsWith("http") }
+        }
+
+        if (urls.isEmpty()) {
+            throw Exception("No se encontraron imágenes en el lector DAT")
+        }
+
+        return urls.mapIndexed { index, url ->
+            Page(index, url, url)
         }
     }
 
@@ -186,27 +290,98 @@ class MurimScan :
     }
 
     override fun imageRequest(page: Page): Request {
-        val cap = page.url
-        val pageNumber = page.imageUrl
-            ?.substringAfter("lexthor://")
-            ?.toIntOrNull()
-            ?: throw Exception("Número de página inválido")
+        if (page.url.startsWith("zeistmanga://")) {
+            val chapterId = page.url.removePrefix("zeistmanga://")
+            val pageNumber = page.imageUrl
+                ?.removePrefix("zeistmanga-page://")
+                ?: throw Exception("Número de página ZeistManga inválido")
 
-        val token = getValidToken(cap)
+            val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
-        val url = "$lexthorBaseUrl/img".toHttpUrl()
-            .newBuilder()
-            .addQueryParameter("cap", cap)
-            .addQueryParameter(
-                "pag",
-                "p_${pageNumber.toString().padStart(3, '0')}.webp",
-            )
-            .addQueryParameter("exp", token.expira.toString())
-            .addQueryParameter("sig", token.firma)
-            .addQueryParameter("k", token.k.toString())
-            .build()
+            return GET(url, headers)
+        }
 
-        return GET(url, headers)
+        if (page.imageUrl?.startsWith("lexthor://") == true) {
+            val cap = page.url
+            val pageNumber = page.imageUrl
+                .removePrefix("lexthor://")
+                .toIntOrNull()
+                ?: throw Exception("Número de página Lexthor inválido")
+
+            val token = getValidToken(cap)
+
+            val url = "$lexthorBaseUrl/img".toHttpUrl()
+                .newBuilder()
+                .addQueryParameter("cap", cap)
+                .addQueryParameter(
+                    "pag",
+                    "p_${pageNumber.toString().padStart(3, '0')}.webp",
+                )
+                .addQueryParameter("exp", token.expira.toString())
+                .addQueryParameter("sig", token.firma)
+                .addQueryParameter("k", token.k.toString())
+                .build()
+
+            return GET(url, headers)
+        }
+
+        val imageUrl = page.imageUrl
+            ?: throw Exception("No se encontró la URL de la imagen")
+
+        return GET(imageUrl, headers)
+    }
+
+    private inner class ZeistDatImageInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val response = chain.proceed(request)
+
+            if (
+                !response.isSuccessful ||
+                request.url.host != "imv1.zynixxv1.online" ||
+                !request.url.encodedPath.endsWith(".dat")
+            ) {
+                return response
+            }
+
+            val contentType = response.body.contentType()
+            val bytes = response.body.bytes()
+
+            val offset = findWebpOffset(bytes)
+
+            if (offset < 0) {
+                return response.newBuilder()
+                    .body(bytes.toResponseBody(contentType))
+                    .build()
+            }
+
+            val imageBytes = bytes.copyOfRange(offset, bytes.size)
+
+            return response.newBuilder()
+                .body(imageBytes.toResponseBody("image/webp".toMediaType()))
+                .build()
+        }
+    }
+
+    private fun findWebpOffset(bytes: ByteArray): Int {
+        val limit = minOf(bytes.size - 12, 512)
+
+        for (index in 0..limit) {
+            if (
+                bytes[index] == 'R'.code.toByte() &&
+                bytes[index + 1] == 'I'.code.toByte() &&
+                bytes[index + 2] == 'F'.code.toByte() &&
+                bytes[index + 3] == 'F'.code.toByte() &&
+                bytes[index + 8] == 'W'.code.toByte() &&
+                bytes[index + 9] == 'E'.code.toByte() &&
+                bytes[index + 10] == 'B'.code.toByte() &&
+                bytes[index + 11] == 'P'.code.toByte()
+            ) {
+                return index
+            }
+        }
+
+        return -1
     }
 
     private inner class LexthorImageInterceptor : Interceptor {
@@ -259,7 +434,7 @@ class MurimScan :
             }
 
             val output = try {
-                java.io.ByteArrayOutputStream().also {
+                ByteArrayOutputStream().also {
                     cleanBitmap.compress(
                         Bitmap.CompressFormat.JPEG,
                         95,
@@ -365,5 +540,13 @@ class MurimScan :
         }
 
         return output
+    }
+
+    private companion object {
+        val CONTENT_URL_REGEX = Regex(
+            """content\s*:\s*url\(['"]?(.*?)['"]?\)""",
+        )
+
+        val POSITION_REGEX = Regex("""pos-(\d+)""")
     }
 }
