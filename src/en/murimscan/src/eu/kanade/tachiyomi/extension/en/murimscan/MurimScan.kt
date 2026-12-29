@@ -1,9 +1,10 @@
 
-package eu.kanade.tachiyomi.extension.es.murimscan
+package eu.kanade.tachiyomi.extension.en.murimscan
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import eu.kanade.tachiyomi.multisrc.zeistmanga.ZeistManga
 import eu.kanade.tachiyomi.network.GET
@@ -13,21 +14,22 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.util.asJsoup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.nodes.Document
 import rx.Observable
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentHashMap
 
-class MurimScan : ZeistManga(
-    "A-Noblesse Translations 2",
-    "https://www.zynixxv1.online",
-    "es",
-) {
+class MurimScan :
+    ZeistManga(
+        "A-Noblesse Translations 2",
+        "https://www.zynixxv1.online",
+        "es",
+    ) {
 
     override val popularMangaSelector = ".PopularPosts article"
     override val popularMangaSelectorTitle = ".post-title a"
@@ -65,12 +67,11 @@ class MurimScan : ZeistManga(
             }
         }
 
-    override fun getChapterFeedUrl(doc: Document): String {
-        return apiUrl("Chapter")
+    override fun getChapterFeedUrl(doc: Document): String =
+        apiUrl("Chapter")
             .addQueryParameter("orderby", "published")
             .build()
             .toString()
-    }
 
     override fun chapterListParse(response: Response): List<SChapter> {
         val document = response.asJsoup()
@@ -170,7 +171,8 @@ class MurimScan : ZeistManga(
     private fun getValidToken(cap: String): LexthorToken {
         val current = tokenCache[cap]
 
-        if (current != null &&
+        if (
+            current != null &&
             current.expira > System.currentTimeMillis() / 1000 + 60
         ) {
             return current
@@ -184,8 +186,8 @@ class MurimScan : ZeistManga(
     override fun imageRequest(page: Page): Request {
         val cap = page.url
         val pageNumber = page.imageUrl
-            .substringAfter("lexthor://")
-            .toIntOrNull()
+            ?.substringAfter("lexthor://")
+            ?.toIntOrNull()
             ?: throw Exception("Número de página inválido")
 
         val token = getValidToken(cap)
@@ -204,13 +206,13 @@ class MurimScan : ZeistManga(
         return GET(url, headers)
     }
 
-    override fun fetchImage(page: Page): Observable<Response> {
-        return super.fetchImage(page).map { response ->
+    override fun fetchImage(page: Page): Observable<Response> =
+        super.fetchImage(page).map { response ->
             try {
                 val cap = page.url
                 val pageNumber = page.imageUrl
-                    .substringAfter("lexthor://")
-                    .toIntOrNull()
+                    ?.substringAfter("lexthor://")
+                    ?.toIntOrNull()
                     ?: throw Exception("Número de página inválido")
 
                 val bytes = response.body.bytes()
@@ -255,7 +257,6 @@ class MurimScan : ZeistManga(
                 throw e
             }
         }
-    }
 
     private fun unscrambleImage(
         source: Bitmap,
@@ -266,10 +267,7 @@ class MurimScan : ZeistManga(
         val rows = 10
         val tileCount = columns * rows
 
-        var seed = (
-            token.k xor (token.expira and 0xffffff)
-            ).toInt()
-
+        var seed = (token.k xor (token.expira and 0xffffff)).toInt()
         seed += pageNumber - 1
 
         fun nextRandom(): Double {
@@ -277,7 +275,6 @@ class MurimScan : ZeistManga(
             seed = value
 
             value = (value xor (value ushr 15)) * (value or 1)
-
             value = value xor (
                 value + (
                     (value xor (value ushr 7)) *
@@ -308,6 +305,10 @@ class MurimScan : ZeistManga(
         )
 
         val canvas = Canvas(output)
+        val paint = Paint().apply {
+            isFilterBitmap = false
+            isAntiAlias = false
+        }
 
         for (destination in 0 until tileCount) {
             val original = permutation[destination]
@@ -336,7 +337,7 @@ class MurimScan : ZeistManga(
                 source,
                 sourceRect,
                 destinationRect,
-                null,
+                paint,
             )
         }
 
