@@ -134,7 +134,7 @@ jobs:
     name: Publish extension repo
     needs: [prepare, build]
 
-    if: github.repository == 'Clouddark75/extensions-source'
+    if: github.repository == 'Clouddark75/extensions-source' && inputs.build_mode != 'single'
 
     runs-on: ubuntu-latest
     timeout-minutes: 15
