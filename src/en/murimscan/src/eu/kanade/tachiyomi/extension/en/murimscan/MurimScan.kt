@@ -158,6 +158,15 @@ class MurimScan :
             ?.takeIf { it.isNotBlank() }
             ?.let { return datPageList(it) }
 
+        // Lector DAT del capítulo 132.
+        extractChapter132DatPages(document)
+            .takeIf { it.isNotEmpty() }
+            ?.let { urls ->
+                return urls.mapIndexed { index, url ->
+                    Page(index, url, url)
+                }
+            }
+
         // Lector DAT ofuscado: reconstruye las URLs sin ejecutar JavaScript.
         extractObfuscatedDatPages(document)
             ?.takeIf { it.isNotEmpty() }
