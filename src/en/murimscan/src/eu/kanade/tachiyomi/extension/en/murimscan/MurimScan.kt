@@ -15,6 +15,8 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.util.asJsoup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -156,6 +158,11 @@ class MurimScan :
             ?.takeIf { it.isNotBlank() }
             ?.let { return datPageList(it) }
 
+        // Lector DAT ofuscado: reconstruye las URLs sin ejecutar JavaScript.
+        extractObfuscatedDatPages(document)
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { return datPageList(it.joinToString(",")) }
+
         // Lector Lexthor.
         document.selectFirst("#lector-manhua[data-cap]")
             ?.let { reader ->
@@ -254,6 +261,93 @@ class MurimScan :
         return urls.mapIndexed { index, url ->
             Page(index, url, url)
         }
+    }
+
+    private fun extractObfuscatedDatPages(document: Document): List<String>? {
+        val outerScriptRegex = Regex(
+            """var\s+_0x[a-fA-F0-9]+\s*=\s*['"]([A-Za-z0-9+/=]+)['"]""",
+        )
+
+        val fragmentArrayRegex = Regex(
+            """var\s+(_0x[a-fA-F0-9]+)\s*=\s*(\[(?:"(?:\\.|[^"\\])*"\s*,?\s*)+\])\s*;""",
+        )
+
+        document.select("script").forEach { script ->
+            val scriptContent = script.data().ifBlank {
+                script.html()
+            }
+
+            outerScriptRegex.findAll(scriptContent).forEach { outerMatch ->
+                val decodedCode = runCatching {
+                    String(
+                        Base64.decode(
+                            outerMatch.groupValues[1],
+                            Base64.DEFAULT,
+                        ),
+                        Charsets.UTF_8,
+                    )
+                }.getOrNull() ?: return@forEach
+
+                val fragmentMatch = fragmentArrayRegex.find(decodedCode)
+                    ?: return@forEach
+
+                val fragmentVariable = fragmentMatch.groupValues[1]
+                val fragmentSource = fragmentMatch.groupValues[2]
+
+                val fragments = runCatching {
+                    Json.parseToJsonElement(fragmentSource)
+                        .jsonArray
+                        .map { it.jsonPrimitive.content }
+                }.getOrNull() ?: return@forEach
+
+                val groupRegex = Regex(
+                    """\[(?:\s*${Regex.escape(fragmentVariable)}\[\d+\]\s*,?)+\]""",
+                )
+
+                val referenceRegex = Regex(
+                    """${Regex.escape(fragmentVariable)}\[(\d+)\]""",
+                )
+
+                val urls = groupRegex.findAll(decodedCode).mapNotNull { group ->
+                    val indexes = referenceRegex.findAll(group.value)
+                        .map { it.groupValues[1].toInt() }
+                        .toList()
+
+                    if (indexes.isEmpty()) {
+                        return@mapNotNull null
+                    }
+
+                    val encodedUrl = runCatching {
+                        indexes.joinToString("") { index ->
+                            fragments.getOrElse(index) {
+                                throw IndexOutOfBoundsException(
+                                    "Fragmento DAT inexistente: $index",
+                                )
+                            }
+                        }
+                    }.getOrNull() ?: return@mapNotNull null
+
+                    runCatching {
+                        String(
+                            Base64.decode(
+                                encodedUrl,
+                                Base64.DEFAULT,
+                            ),
+                            Charsets.UTF_8,
+                        )
+                    }.getOrNull()?.takeIf {
+                        it.startsWith("https://") &&
+                            it.endsWith(".dat")
+                    }
+                }.toList()
+
+                if (urls.isNotEmpty()) {
+                    return urls
+                }
+            }
+        }
+
+        return null
     }
 
     private fun fetchLexthorToken(cap: String): LexthorToken {
