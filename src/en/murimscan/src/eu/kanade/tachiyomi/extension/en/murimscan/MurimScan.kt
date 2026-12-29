@@ -330,13 +330,6 @@ class MurimScan :
         return GET(imageUrl, headers)
     }
 
-        val imageUrl = page.imageUrl
-            ?.takeIf { it.isNotBlank() }
-            ?: throw Exception("No se encontró la URL de la imagen")
-
-        return GET(imageUrl, headers)
-    }
-
     private inner class ZeistDatImageInterceptor : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
