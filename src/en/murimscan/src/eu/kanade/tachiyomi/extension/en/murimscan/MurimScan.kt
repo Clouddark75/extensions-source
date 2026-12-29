@@ -455,7 +455,12 @@ class MurimScan :
 
             val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
-            return GET(url, headers)
+            return GET(
+                url,
+                headers.newBuilder()
+                    .set("Cache-Control", "no-cache")
+                    .build(),
+            )
         }
 
         if (imageUrl.startsWith("lexthor://")) {
