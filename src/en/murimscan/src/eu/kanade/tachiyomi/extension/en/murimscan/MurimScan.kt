@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.util.asJsoup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -188,6 +189,15 @@ class MurimScan :
                 }
             }
 
+        // Lector protegido: imágenes WebP con URLs cifradas.
+        extractProtectedReaderPages(document)
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { urls ->
+                return urls.mapIndexed { index, url ->
+                    Page(index, url, url)
+                }
+            }
+
         // Lector Lexthor.
         document.selectFirst("#lector-manhua[data-cap]")
             ?.let { reader ->
@@ -241,6 +251,115 @@ class MurimScan :
         }
 
         throw Exception("No se reconoció el formato del lector")
+    }
+
+    private fun extractProtectedReaderPages(document: Document): List<String>? {
+        if (document.selectFirst("#lector-real") == null) {
+            return null
+        }
+
+        val script = document.selectFirst(".check-box script")
+            ?: return null
+
+        val scriptContent = script.data().ifBlank {
+            script.html()
+        }
+
+        val evalMatch = EVAL_REGEX.find(scriptContent)
+            ?: return null
+
+        // Recuperamos el contenido de eval() sin ejecutar JavaScript.
+        val escapedScript = evalMatch.groupValues[1]
+        val normalizedScript = HEX_ESCAPE_REGEX.replace(escapedScript) {
+            "\\u00${it.groupValues[1]}"
+        }
+
+        val decodedScript = runCatching {
+            Json.parseToJsonElement(normalizedScript)
+                .jsonPrimitive
+                .content
+        }.getOrNull() ?: return null
+
+        // La clave cambia entre capítulos.
+        val key = CLAVE_REGEX.find(decodedScript)
+            ?.groupValues
+            ?.get(1)
+            ?.toIntOrNull()
+            ?: return null
+
+        // Recuperamos el diccionario de imágenes.
+        val dataSource = DATA_REGEX.find(decodedScript)
+            ?.groupValues
+            ?.get(1)
+            ?: return null
+
+        val data = runCatching {
+            Json.parseToJsonElement(dataSource).jsonObject
+        }.getOrNull() ?: return null
+
+        // Recuperamos el orden visual.
+        val mapSource = MAP_REGEX.find(decodedScript)
+            ?.groupValues
+            ?.get(1)
+            ?: return null
+
+        val visualMap = runCatching {
+            Json.parseToJsonElement(mapSource).jsonArray
+        }.getOrNull() ?: return null
+
+        val pages = visualMap.mapNotNull { item ->
+            val id = item.jsonObject["id"]
+                ?.jsonPrimitive
+                ?.content
+                ?: return@mapNotNull null
+
+            val position = item.jsonObject["posicionVisual"]
+                ?.jsonPrimitive
+                ?.content
+                ?.toIntOrNull()
+                ?: return@mapNotNull null
+
+            val encodedUrl = data[id]
+                ?.jsonPrimitive
+                ?.content
+                ?: return@mapNotNull null
+
+            val decodedUrl = runCatching {
+                val bytes = Base64.decode(
+                    encodedUrl,
+                    Base64.DEFAULT,
+                )
+
+                // Equivalente a decodeURIComponent(escape(atob(value))).
+                val encrypted = String(bytes, Charsets.UTF_8)
+
+                encrypted.map { character ->
+                    (character.code - key).toChar()
+                }.joinToString("")
+            }.getOrNull() ?: return@mapNotNull null
+
+            if (
+                !decodedUrl.startsWith("https://") &&
+                !decodedUrl.startsWith("http://")
+            ) {
+                return@mapNotNull null
+            }
+
+            position to decodedUrl
+        }.sortedBy { it.first }
+
+        if (pages.isEmpty()) {
+            return null
+        }
+
+        // Evitamos devolver páginas incompletas si alguna URL no pudo descifrarse.
+        if (pages.size != visualMap.size) {
+            throw Exception(
+                "No se pudieron descifrar todas las imágenes del lector protegido",
+            )
+        }
+
+        return pages.map { it.second }
     }
 
     private fun zeistPageList(chapterId: String): List<Page> {
