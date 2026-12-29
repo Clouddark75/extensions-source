@@ -80,12 +80,11 @@ class MurimScan :
 
     private val tokenCache = ConcurrentHashMap<String, LexthorToken>()
 
-    override fun popularMangaParse(response: Response): MangasPage =
-        super.popularMangaParse(response).apply {
-            mangas.forEach {
-                it.url = it.url.substringBefore("?")
-            }
+    override fun popularMangaParse(response: Response): MangasPage = super.popularMangaParse(response).apply {
+        mangas.forEach {
+            it.url = it.url.substringBefore("?")
         }
+    }
 
     override fun getChapterFeedUrl(doc: Document): String = apiUrl("Chapter")
         .addQueryParameter("orderby", "published")
