@@ -153,19 +153,8 @@ class MurimScan :
             startIndex += entries.size
         }
 
-        val uniqueUrls = chapters.map { it.url }.distinct()
-
-        throw Exception(
-            "DEBUG CAPÍTULOS: ${chapters.size}\n" +
-                "URL ÚNICAS: ${uniqueUrls.size}\n" +
-                chapters.take(15).joinToString("\n") {
-                    "${it.name} -> ${it.url}"
-                },
-        )
-
         return chapters.distinctBy { it.url }
     }
-
     override fun pageListParse(response: Response): List<Page> {
         val document = response.asJsoup()
 
