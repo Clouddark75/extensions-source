@@ -60,18 +60,16 @@ class MurimScan :
 
     private val tokenCache = ConcurrentHashMap<String, LexthorToken>()
 
-    override fun popularMangaParse(response: Response): MangasPage =
-        super.popularMangaParse(response).apply {
-            mangas.forEach {
-                it.url = it.url.substringBefore("?")
-            }
+    override fun popularMangaParse(response: Response): MangasPage = super.popularMangaParse(response).apply {
+        mangas.forEach {
+            it.url = it.url.substringBefore("?")
         }
+    }
 
-    override fun getChapterFeedUrl(doc: Document): String =
-        apiUrl("Chapter")
-            .addQueryParameter("orderby", "published")
-            .build()
-            .toString()
+    override fun getChapterFeedUrl(doc: Document): String = apiUrl("Chapter")
+        .addQueryParameter("orderby", "published")
+        .build()
+        .toString()
 
     override fun chapterListParse(response: Response): List<SChapter> {
         val document = response.asJsoup()
@@ -99,7 +97,7 @@ class MurimScan :
                 }
 
                 json.decodeFromString<
-                    eu.kanade.tachiyomi.multisrc.zeistmanga.ZeistMangaDto
+                    eu.kanade.tachiyomi.multisrc.zeistmanga.ZeistMangaDto,
                     >(it.body.string())
             }
 
@@ -206,57 +204,56 @@ class MurimScan :
         return GET(url, headers)
     }
 
-    override fun fetchImage(page: Page): Observable<Response> =
-        super.fetchImage(page).map { response ->
-            try {
-                val cap = page.url
-                val pageNumber = page.imageUrl
-                    ?.substringAfter("lexthor://")
-                    ?.toIntOrNull()
-                    ?: throw Exception("Número de página inválido")
+    override fun fetchImage(page: Page): Observable<Response> = super.fetchImage(page).map { response ->
+        try {
+            val cap = page.url
+            val pageNumber = page.imageUrl
+                ?.substringAfter("lexthor://")
+                ?.toIntOrNull()
+                ?: throw Exception("Número de página inválido")
 
-                val bytes = response.body.bytes()
+            val bytes = response.body.bytes()
 
-                val bitmap = BitmapFactory.decodeByteArray(
-                    bytes,
-                    0,
-                    bytes.size,
-                ) ?: throw Exception("No se pudo decodificar la imagen WebP")
+            val bitmap = BitmapFactory.decodeByteArray(
+                bytes,
+                0,
+                bytes.size,
+            ) ?: throw Exception("No se pudo decodificar la imagen WebP")
 
-                val cleanBitmap = try {
-                    unscrambleImage(
-                        bitmap,
-                        getValidToken(cap),
-                        pageNumber,
-                    )
-                } finally {
-                    bitmap.recycle()
-                }
-
-                val output = ByteArrayOutputStream()
-
-                try {
-                    cleanBitmap.compress(
-                        Bitmap.CompressFormat.JPEG,
-                        95,
-                        output,
-                    )
-                } finally {
-                    cleanBitmap.recycle()
-                }
-
-                response.newBuilder()
-                    .body(
-                        output.toByteArray().toResponseBody(
-                            "image/jpeg".toMediaType(),
-                        ),
-                    )
-                    .build()
-            } catch (e: Exception) {
-                response.close()
-                throw e
+            val cleanBitmap = try {
+                unscrambleImage(
+                    bitmap,
+                    getValidToken(cap),
+                    pageNumber,
+                )
+            } finally {
+                bitmap.recycle()
             }
+
+            val output = ByteArrayOutputStream()
+
+            try {
+                cleanBitmap.compress(
+                    Bitmap.CompressFormat.JPEG,
+                    95,
+                    output,
+                )
+            } finally {
+                cleanBitmap.recycle()
+            }
+
+            response.newBuilder()
+                .body(
+                    output.toByteArray().toResponseBody(
+                        "image/jpeg".toMediaType(),
+                    ),
+                )
+                .build()
+        } catch (e: Exception) {
+            response.close()
+            throw e
         }
+    }
 
     private fun unscrambleImage(
         source: Bitmap,
