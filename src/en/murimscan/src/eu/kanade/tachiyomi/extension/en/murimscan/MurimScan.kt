@@ -15,13 +15,13 @@ import eu.kanade.tachiyomi.util.asJsoup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.jsoup.nodes.Document
-import rx.Observable
-import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 class MurimScan :
@@ -30,6 +30,10 @@ class MurimScan :
         "https://www.zynixxv1.online",
         "es",
     ) {
+
+    override val client = super.client.newBuilder()
+        .addInterceptor(LexthorImageInterceptor())
+        .build()
 
     override val popularMangaSelector = ".PopularPosts article"
     override val popularMangaSelectorTitle = ".post-title a"
@@ -199,18 +203,41 @@ class MurimScan :
             )
             .addQueryParameter("exp", token.expira.toString())
             .addQueryParameter("sig", token.firma)
+            .addQueryParameter("k", token.k.toString())
             .build()
 
         return GET(url, headers)
     }
 
-    override fun fetchImage(page: Page): Observable<Response> = super.fetchImage(page).map { response ->
-        try {
-            val cap = page.url
-            val pageNumber = page.imageUrl
-                ?.substringAfter("lexthor://")
-                ?.toIntOrNull()
-                ?: throw Exception("Número de página inválido")
+    private inner class LexthorImageInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val response = chain.proceed(request)
+
+            if (
+                !response.isSuccessful ||
+                request.url.host != "lexthor.zynixxv1.online" ||
+                request.url.encodedPath != "/img"
+            ) {
+                return response
+            }
+
+            val pageName = request.url.queryParameter("pag")
+                ?: return response
+
+            val pageNumber = pageName
+                .removePrefix("p_")
+                .substringBefore(".")
+                .toIntOrNull()
+                ?: return response
+
+            val expira = request.url.queryParameter("exp")
+                ?.toLongOrNull()
+                ?: return response
+
+            val key = request.url.queryParameter("k")
+                ?.toLongOrNull()
+                ?: return response
 
             val bytes = response.body.bytes()
 
@@ -218,53 +245,52 @@ class MurimScan :
                 bytes,
                 0,
                 bytes.size,
-            ) ?: throw Exception("No se pudo decodificar la imagen WebP")
+            ) ?: throw IOException("No se pudo decodificar la imagen WebP")
 
             val cleanBitmap = try {
                 unscrambleImage(
                     bitmap,
-                    getValidToken(cap),
+                    key,
+                    expira,
                     pageNumber,
                 )
             } finally {
                 bitmap.recycle()
             }
 
-            val output = ByteArrayOutputStream()
-
-            try {
-                cleanBitmap.compress(
-                    Bitmap.CompressFormat.JPEG,
-                    95,
-                    output,
-                )
+            val output = try {
+                java.io.ByteArrayOutputStream().also {
+                    cleanBitmap.compress(
+                        Bitmap.CompressFormat.JPEG,
+                        95,
+                        it,
+                    )
+                }.toByteArray()
             } finally {
                 cleanBitmap.recycle()
             }
 
-            response.newBuilder()
+            return response.newBuilder()
                 .body(
-                    output.toByteArray().toResponseBody(
+                    output.toResponseBody(
                         "image/jpeg".toMediaType(),
                     ),
                 )
                 .build()
-        } catch (e: Exception) {
-            response.close()
-            throw e
         }
     }
 
     private fun unscrambleImage(
         source: Bitmap,
-        token: LexthorToken,
+        key: Long,
+        expira: Long,
         pageNumber: Int,
     ): Bitmap {
         val columns = 10
         val rows = 10
         val tileCount = columns * rows
 
-        var seed = (token.k xor (token.expira and 0xffffff)).toInt()
+        var seed = (key xor (expira and 0xffffff)).toInt()
         seed += pageNumber - 1
 
         fun nextRandom(): Double {
@@ -340,6 +366,4 @@ class MurimScan :
 
         return output
     }
-
-    override fun imageUrlParse(response: Response): String = throw UnsupportedOperationException()
 }
