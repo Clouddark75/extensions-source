@@ -263,7 +263,7 @@ class MurimScan :
 
             Page(
                 index,
-                "zeistmanga://$chapterId",
+                "zeistmanga://$chapterId/$pageNumber",
                 "zeistmanga-page://$pageNumber",
             )
         }
@@ -449,9 +449,9 @@ class MurimScan :
             ?: throw Exception("No se encontró la URL de la imagen")
 
         if (page.url.startsWith("zeistmanga://")) {
-            val chapterId = page.url.removePrefix("zeistmanga://")
-            val pageNumber = imageUrl
-                .removePrefix("zeistmanga-page://")
+            val pageId = page.url.removePrefix("zeistmanga://")
+            val chapterId = pageId.substringBeforeLast("/")
+            val pageNumber = pageId.substringAfterLast("/")
 
             val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
