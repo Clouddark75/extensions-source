@@ -325,6 +325,7 @@ class MurimScan :
         }
 
         val imageUrl = page.imageUrl
+            ?.takeIf { it.isNotBlank() }
             ?: throw Exception("No se encontró la URL de la imagen")
 
         return GET(imageUrl, headers)
