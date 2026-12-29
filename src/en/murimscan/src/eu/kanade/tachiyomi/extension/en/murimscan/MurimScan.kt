@@ -455,11 +455,8 @@ class MurimScan :
 
             val url = "$zeistApiUrl/image/$chapterId/$pageNumber".toHttpUrl()
 
-            return GET(
-                url,
-                headers.newBuilder()
-                    .set("Cache-Control", "no-cache")
-                    .build(),
+            throw Exception(
+                "DEBUG ZEIST: chapter=$chapterId, page=$pageNumber, url=$url",
             )
         }
 
