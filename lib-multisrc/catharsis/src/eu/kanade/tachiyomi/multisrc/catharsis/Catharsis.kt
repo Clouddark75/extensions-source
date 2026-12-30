@@ -95,6 +95,9 @@ abstract class Catharsis : KeiSource() {
         return dto.toSManga(mangaKey(dto), baseUrl).apply { initialized = true }
     }
 
+    protected open suspend fun seriesDetails(key: String): JsonElement =
+        client.get("$apiUrl/mangas/$key", apiHeaders, Fetch.XHR).parseAs()
+
     override fun getMangaUrl(manga: SManga) = "$baseUrl/$mangaPath/${manga.url}"
 
     override suspend fun fetchMangaUpdate(
@@ -103,8 +106,9 @@ abstract class Catharsis : KeiSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val details = client.get("$apiUrl/mangas/${manga.url}", apiHeaders, Fetch.XHR).parseAs<JsonElement>()
+        val details = seriesDetails(manga.url)
         val dto = details.parseAs<MangaDto>()
+
         return SMangaUpdate(
             dto.toSManga(mangaKey(dto), baseUrl),
             details.parseAs<MangaChaptersDto>().capitulos
