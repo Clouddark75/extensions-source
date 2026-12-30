@@ -17,6 +17,7 @@ class MangaListDto(
 class MangaDto(
     val id: Int,
     val slug: String,
+    val uuid: String? = null,
     private val nombre: String,
     @SerialName("portada_url") private val portadaUrl: String? = null,
     private val descripcion: String? = null,
