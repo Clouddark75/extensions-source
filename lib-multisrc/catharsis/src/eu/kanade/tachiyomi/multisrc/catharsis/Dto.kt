@@ -101,11 +101,15 @@ class ChapterDto(
     val estado: String? = null,
     @SerialName("fecha_publicacion") val fechaPublicacion: String? = null,
     @SerialName("date_created") val dateCreated: String? = null,
+    @SerialName("chapter_name") private val chapterName: String? = null,
+    @SerialName("chapter_slug") private val chapterSlug: String? = null,
 ) {
     fun toSChapter(mangaUrl: String, scanlator: String?, dateUpload: Long) = SChapter.create().apply {
         val num = numero.toString().removeSuffix(".0")
-        url = "$mangaUrl/$num"
-        name = titulo?.takeIf(String::isNotBlank) ?: "Capítulo $num"
+        url = "$mangaUrl/${chapterSlug?.takeIf(String::isNotBlank) ?: num}"
+        name = chapterName?.takeIf(String::isNotBlank)
+            ?: titulo?.takeIf(String::isNotBlank)
+            ?: "Capítulo $num"
         chapter_number = numero.toFloat()
         date_upload = dateUpload
         this.scanlator = scanlator
