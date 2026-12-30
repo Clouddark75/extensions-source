@@ -34,7 +34,14 @@ class MangaDto(
     fun toSManga(mangaKey: String, baseUrl: String) = SManga.create().apply {
         url = mangaKey
         title = nombre
-        thumbnail_url = portadaUrl?.let { baseUrl.toHttpUrl().resolve("/assets/$it")?.toString() }
+        thumbnail_url = portadaUrl?.takeIf(String::isNotBlank)?.let { path ->
+            when {
+                path.startsWith("http://") || path.startsWith("https://") -> path
+                path.startsWith("/") -> baseUrl.toHttpUrl().resolve(path)?.toString()
+                path.startsWith("assets/") -> baseUrl.toHttpUrl().resolve("/$path")?.toString()
+                else -> baseUrl.toHttpUrl().resolve("/assets/$path")?.toString()
+            }
+        }
         genre = buildList {
             tipo?.let { add(typeName(it)) }
             addAll(generos.map { it.genre.nombre })
