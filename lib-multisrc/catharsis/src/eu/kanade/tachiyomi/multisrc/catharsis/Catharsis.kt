@@ -91,7 +91,8 @@ abstract class Catharsis : KeiSource() {
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
         if (url.host != baseUrl.toHttpUrl().host || url.pathSegments.getOrNull(0) != mangaPath) return null
         val key = url.pathSegments.getOrNull(1) ?: return null
-        val dto = client.get("$apiUrl/mangas/$key", apiHeaders, Fetch.XHR).parseAs<MangaDto>()
+        val details = seriesDetails(key)
+        val dto = details.parseAs<MangaDto>()
         return dto.toSManga(mangaKey(dto), baseUrl).apply { initialized = true }
     }
 
