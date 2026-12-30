@@ -128,7 +128,17 @@ abstract class Aedex :
 
     override val mangaPath = "comic"
 
-    override fun mangaKey(manga: MangaDto) = manga.slug
+    public override val apiHeaders get() = headersBuilder()
+        .set("System", "aedex")
+        .set("X-FK-Sistema", "1")
+        .set("X-Aedex-Web", "1")
+        .build()
+
+    override val mangaListParams = mapOf(
+        "fk_sistema" to "1",
+    )
+
+    override fun mangaKey(manga: MangaDto) = manga.uuid ?: manga.slug
 
     override suspend fun seriesDetails(key: String): JsonElement {
         val series = client.get("$baseUrl/$mangaPath/$key", Fetch.DOCUMENT).asJsoup()
@@ -153,6 +163,7 @@ abstract class Aedex :
 
         return JsonObject(
             series.info + mapOf(
+                "uuid" to JsonPrimitive(uuid),
                 "slug" to JsonPrimitive(series.info.getString("friendly_slug")),
                 "capitulos" to chapters,
             ),
