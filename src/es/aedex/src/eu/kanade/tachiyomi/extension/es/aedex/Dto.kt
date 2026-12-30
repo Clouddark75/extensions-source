@@ -1,7 +1,14 @@
 package eu.kanade.tachiyomi.extension.es.aedex
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+@Serializable
+class SeriesPageDto(
+    val info: JsonObject,
+    val packedChapters: String,
+)
 
 @Serializable
 class FreeReaderRequest(
