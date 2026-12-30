@@ -48,6 +48,8 @@ abstract class Catharsis : KeiSource() {
 
     protected abstract fun mangaKey(manga: MangaDto): String
 
+    protected open val mangaListParams: Map<String, String> = emptyMap()
+
     // The source's reader interceptors, ahead of the theme's pacing and Cronet
     protected abstract fun OkHttpClient.Builder.addReaderInterceptors(): OkHttpClient.Builder
 
@@ -83,6 +85,9 @@ abstract class Catharsis : KeiSource() {
             letter?.let { addQueryParameter("letter", it) }
             scan?.let { addQueryParameter("scan", it) }
             addQueryParameter("sort", sort)
+            mangaListParams.forEach { (key, value) ->
+                addQueryParameter(key, value)
+            }
         }.build()
         val result = client.get(url, apiHeaders, Fetch.XHR).parseAs<MangaListDto>()
         return MangasPage(result.data.map { it.toSManga(mangaKey(it), baseUrl) }, page < result.totalPages)
