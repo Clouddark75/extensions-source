@@ -133,13 +133,23 @@ abstract class Aedex :
     override suspend fun seriesDetails(key: String): JsonElement {
         val series = client.get("$baseUrl/$mangaPath/$key", Fetch.DOCUMENT).asJsoup()
             .extractNextJs<SeriesPageDto> {
-                it is JsonObject &&
-                    (it["info"] as? JsonObject)?.getStringOrNull("series_slug") == key &&
-                    it["packedChapters"] is JsonPrimitive
+                if (it !is JsonObject) {
+                    false
+                } else {
+                    val info = it["info"] as? JsonObject
+                    val uuid = info?.getStringOrNull("series_slug")
+                    val slug = info?.getStringOrNull("friendly_slug")
+
+                    (uuid == key || slug == key) && it["packedChapters"] is JsonPrimitive
+                }
             }
             ?: throw Exception("No se encontraron los capítulos de la serie; actualiza la extensión")
 
-        val chapters = unpackChapters(series.packedChapters, "${series.info.getString("id")}~$key")
+        val uuid = series.info.getString("series_slug")
+        val chapters = unpackChapters(
+            series.packedChapters,
+            "${series.info.getString("id")}~$uuid",
+        )
 
         return JsonObject(
             series.info + mapOf(
