@@ -35,12 +35,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.io.encoding.Base64 as KotlinBase64
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -50,6 +48,7 @@ import org.jsoup.nodes.Document
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.io.encoding.Base64 as KotlinBase64
 
 @Source
 abstract class Aedex :
