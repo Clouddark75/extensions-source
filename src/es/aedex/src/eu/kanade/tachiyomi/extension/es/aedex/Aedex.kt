@@ -13,6 +13,9 @@ import eu.kanade.tachiyomi.multisrc.catharsis.ReaderPassRequest
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.utils.extractNextJs
+import eu.kanade.tachiyomi.utils.getString
+import eu.kanade.tachiyomi.utils.getStringOrNull
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.fetch
@@ -32,6 +35,12 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.io.encoding.Base64 as KotlinBase64
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.FormBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -121,6 +130,41 @@ abstract class Aedex :
     override val mangaPath = "comic"
 
     override fun mangaKey(manga: MangaDto) = manga.slug
+
+    override suspend fun seriesDetails(key: String): JsonElement {
+        val series = client.get("$baseUrl/$mangaPath/$key", Fetch.DOCUMENT).asJsoup()
+            .extractNextJs<SeriesPageDto> {
+                it is JsonObject &&
+                    (it["info"] as? JsonObject)?.getStringOrNull("series_slug") == key &&
+                    it["packedChapters"] is JsonPrimitive
+            }
+            ?: throw Exception("No se encontraron los capítulos de la serie; actualiza la extensión")
+
+        val chapters = unpackChapters(series.packedChapters, "${series.info.getString("id")}~$key")
+
+        return JsonObject(
+            series.info + mapOf(
+                "slug" to series.info.getValue("friendly_slug"),
+                "capitulos" to chapters,
+            ),
+        )
+    }
+
+    private fun unpackChapters(packed: String, seed: String): JsonArray {
+        val bytes = KotlinBase64.Mime.withPadding(KotlinBase64.PaddingOption.PRESENT_OPTIONAL).decode(packed)
+        var state = FNV_OFFSET
+        for (char in seed) {
+            state = (state xor char.code) * FNV_PRIME
+        }
+        if (state == 0) state = XORSHIFT_FALLBACK_SEED
+        for (i in bytes.indices) {
+            state = state xor (state shl 13)
+            state = state xor (state ushr 17)
+            state = state xor (state shl 5)
+            bytes[i] = (bytes[i].toInt() xor (state ushr 8)).toByte()
+        }
+        return bytes.decodeToString().parseAs()
+    }
 
     override fun OkHttpClient.Builder.addReaderInterceptors(): OkHttpClient.Builder = addInterceptor(bearerInterceptor).addInterceptor(ImageInterceptor(::renewSession))
 
@@ -275,6 +319,9 @@ abstract class Aedex :
         private const val MAX_ATTEMPTS = 3
         private val HEX_32_REGEX = Regex("^[0-9a-f]{32}$")
         private val LECTOR_REGEX = Regex("""window\.(?:readerContext|__BV_CTX__)\s*=\s*JSON\.parse\(atob\("([^"]+)"\)\)""")
+        private const val FNV_OFFSET = 0x811c9dc5.toInt()
+        private const val FNV_PRIME = 0x01000193
+        private const val XORSHIFT_FALLBACK_SEED = 0x9e3779b9.toInt()
     }
 }
 
