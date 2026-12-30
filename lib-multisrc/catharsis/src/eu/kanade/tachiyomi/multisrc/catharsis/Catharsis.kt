@@ -95,7 +95,7 @@ abstract class Catharsis : KeiSource() {
         return dto.toSManga(mangaKey(dto), baseUrl).apply { initialized = true }
     }
 
-protected open suspend fun seriesDetails(key: String): JsonElement = client.get("$apiUrl/mangas/$key", apiHeaders, Fetch.XHR).parseAs()
+    protected open suspend fun seriesDetails(key: String): JsonElement = client.get("$apiUrl/mangas/$key", apiHeaders, Fetch.XHR).parseAs()
 
     override fun getMangaUrl(manga: SManga) = "$baseUrl/$mangaPath/${manga.url}"
 
