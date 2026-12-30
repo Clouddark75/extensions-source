@@ -13,9 +13,6 @@ import eu.kanade.tachiyomi.multisrc.catharsis.ReaderPassRequest
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.utils.extractNextJs
-import eu.kanade.tachiyomi.utils.getString
-import eu.kanade.tachiyomi.utils.getStringOrNull
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.fetch
@@ -23,6 +20,9 @@ import keiyoushi.network.get
 import keiyoushi.network.post
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.attrOrNull
+import keiyoushi.utils.extractNextJs
+import keiyoushi.utils.getString
+import keiyoushi.utils.getStringOrNull
 import keiyoushi.utils.parseAs
 import keiyoushi.utils.toJsonRequestBody
 import keiyoushi.utils.tryParse
@@ -143,7 +143,7 @@ abstract class Aedex :
 
         return JsonObject(
             series.info + mapOf(
-                "slug" to series.info.getValue("friendly_slug"),
+                JsonPrimitive(series.info.getString("friendly_slug")),
                 "capitulos" to chapters,
             ),
         )
