@@ -143,7 +143,7 @@ abstract class Aedex :
 
         return JsonObject(
             series.info + mapOf(
-                JsonPrimitive(series.info.getString("friendly_slug")),
+                "slug" to JsonPrimitive(series.info.getString("friendly_slug")),
                 "capitulos" to chapters,
             ),
         )
