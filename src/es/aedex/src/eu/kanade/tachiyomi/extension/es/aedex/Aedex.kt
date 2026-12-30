@@ -124,15 +124,10 @@ abstract class Aedex :
     public override val apiHeaders get() = headersBuilder()
         .set("System", "aedex")
         .set("X-FK-Sistema", "1")
+        .set("X-Aedex-Web", "1")
         .build()
 
     override val mangaPath = "comic"
-
-    public override val apiHeaders get() = headersBuilder()
-        .set("System", "aedex")
-        .set("X-FK-Sistema", "1")
-        .set("X-Aedex-Web", "1")
-        .build()
 
     override val mangaListParams = mapOf(
         "fk_sistema" to "1",
